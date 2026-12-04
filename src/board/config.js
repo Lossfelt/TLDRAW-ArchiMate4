@@ -5,6 +5,7 @@ import { ArchimateRelationUtil, ArchimateRelBindingUtil } from './shapes/relatio
 import { ArchimateRelationTool } from './tools/relationTool.js'
 import { Palette } from './ui/palette.js'
 import { Connector } from './ui/connector.js'
+import { SegmentHandles } from './ui/segmentHandles.js'
 
 export default function ({ config }) {
 	config.shapeUtils.push(ArchimateElementUtil, ArchimateRelationUtil)
@@ -15,7 +16,7 @@ export default function ({ config }) {
 	const Prev = config.components?.InFrontOfTheCanvas
 	config.components = {
 		...config.components,
-		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(Connector), h(Palette)),
+		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(SegmentHandles), h(Connector), h(Palette)),
 	}
 	return config
 }

@@ -13,7 +13,7 @@ import {
 import { createElement as h } from 'react'
 import { NOTATION } from '../model/notation.js'
 import { checkRelation } from '../model/validate.js'
-import { orthogonalRoute, straightRoute, findJumps, pathWithJumps, angle } from '../model/route.js'
+import { findJumps, pathWithJumps, angle } from '../model/route.js'
 import TABLE from '../model/relationships.js'
 import { head } from './heads.js'
 
@@ -22,7 +22,8 @@ export const REL_BINDING = 'archimate-rel'
 const INVALID = '#d40000'
 const JUMP_RADIUS = 5
 
-const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1 })
+const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2 })
+const POINT = T.object({ x: T.number, y: T.number })
 
 /** Kilde- og mål-shape for en relasjon, eller null. */
 export function endpoints(editor, rel) {
@@ -41,14 +42,16 @@ export function relationStatus(editor, rel) {
 	return checkRelation(TABLE, ends.source.props.elementType, rel.props.relType, ends.target.props.elementType).status
 }
 
-const toPage = (shape) => shape.props.points.map((p) => ({ x: p.x + shape.x, y: p.y + shape.y }))
+export const toPage = (shape) => shape.props.points.map((p) => ({ x: p.x + shape.x, y: p.y + shape.y }))
 
 export class ArchimateRelationUtil extends ShapeUtil {
 	static type = RELATION_SHAPE
 	static props = {
 		relType: T.string,
 		route: T.literalEnum('orthogonal', 'straight'),
-		points: T.arrayOf(T.object({ x: T.number, y: T.number })),
+		points: T.arrayOf(POINT),
+		// Manuelle knekkpunkter i sidekoordinater. Tom liste = automatisk ruting.
+		waypoints: T.arrayOf(POINT),
 	}
 	static migrations = createShapePropsMigrationSequence({
 		sequence: [
@@ -68,11 +71,20 @@ export class ArchimateRelationUtil extends ShapeUtil {
 					delete props.points
 				},
 			},
+			{
+				id: versions.AddWaypoints,
+				up(props) {
+					props.waypoints = []
+				},
+				down(props) {
+					delete props.waypoints
+				},
+			},
 		],
 	})
 
 	getDefaultProps() {
-		return { relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }] }
+		return { relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [] }
 	}
 
 	canResize() {
@@ -81,6 +93,19 @@ export class ArchimateRelationUtil extends ShapeUtil {
 
 	hideSelectionBoundsFg() {
 		return true
+	}
+
+	hideRotateHandle() {
+		return true
+	}
+
+	hideResizeHandles() {
+		return true
+	}
+
+	// Relasjonen følger elementene; flytting gjøres med segmenthåndtakene.
+	onTranslate(initial) {
+		return { id: initial.id, type: initial.type, x: initial.x, y: initial.y }
 	}
 
 	getGeometry(shape) {
@@ -130,45 +155,13 @@ export class ArchimateRelationUtil extends ShapeUtil {
 	}
 }
 
+// Rutingen gjøres samlet i main.js (model/layout.js), ikke her.
 export class ArchimateRelBindingUtil extends BindingUtil {
 	static type = REL_BINDING
 	static props = { terminal: T.literalEnum('start', 'end') }
 
 	getDefaultProps() {
 		return { terminal: 'start' }
-	}
-
-	update(relId) {
-		const rel = this.editor.getShape(relId)
-		if (!rel) return
-		const ends = endpoints(this.editor, rel)
-		if (!ends) return
-		const a = this.editor.getShapePageBounds(ends.source)
-		const b = this.editor.getShapePageBounds(ends.target)
-		if (!a || !b) return
-		const page = rel.props.route === 'straight' ? straightRoute(a, b) : orthogonalRoute(a, b)
-		const o = page[0]
-		const points = page.map((p) => ({ x: p.x - o.x, y: p.y - o.y }))
-		// Vakt mot løkke: onAfterChangeFromShape fyrer også på denne oppdateringen.
-		const same = (u, v) => Math.abs(u - v) < 0.01
-		const unchanged =
-			same(rel.x, o.x) && same(rel.y, o.y) && points.length === rel.props.points.length &&
-			points.every((p, i) => same(p.x, rel.props.points[i].x) && same(p.y, rel.props.points[i].y))
-		if (unchanged) return
-		this.editor.updateShape({ id: rel.id, type: rel.type, x: o.x, y: o.y, props: { points } })
-	}
-
-	onAfterCreate({ binding }) {
-		this.update(binding.fromId)
-	}
-
-	onAfterChangeToShape({ binding }) {
-		this.update(binding.fromId)
-	}
-
-	// Relasjonen flyttet seg selv (f.eks. dratt): legg den tilbake mellom elementene.
-	onAfterChangeFromShape({ binding }) {
-		this.update(binding.fromId)
 	}
 
 	onBeforeDeleteToShape({ binding }) {

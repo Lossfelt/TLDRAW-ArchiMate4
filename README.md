@@ -4,7 +4,7 @@ Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med 
 
 Prosjektet er et alternativ og et supplement til den eksisterende draw.io-forken (`C:\Repositories\drawio-desktop`) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: fase 1 er ferdig, og fase 2 er i gang (v0.3.0). Se [TODO.md](TODO.md).
+Status: fase 1 er ferdig, og fase 2 er i gang (v0.4.0). Se [TODO.md](TODO.md).
 
 ## Kom i gang
 
@@ -20,14 +20,16 @@ I boardet:
 - Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
 - Koblingshåndtak (blå prikker) vises på elementet du holder over eller har valgt. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt canvas og velg et nytt element.
 - Relasjonsknappene i paletten: velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
-- Relasjoner rutes ortogonalt og hopper over hverandre der de krysser.
+- Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
+- Marker en relasjon for å få håndtak midt på hvert segment. Dra for å flytte segmentet. «Auto-rute» tilbakestiller.
 - Dobbeltklikk på et element for å gi det navn. Eksempel: `examples/fase1-prototype.tldraw`.
 
 ## Struktur
 
 ```
 src/board/          board-script som installeres i .tldraw-filer
-  config.js         registrerer shapes, binding, verktøy og palett
+  config.js         registrerer shapes, binding, verktøy og UI
+  main.js           ruter alle relasjoner på nytt etter hver operasjon
   model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri, ruting)
   shapes/           ShapeUtil og BindingUtil for elementer og relasjoner
   tools/            relasjonsverktøyet

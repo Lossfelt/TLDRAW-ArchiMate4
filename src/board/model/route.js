@@ -87,6 +87,19 @@ export function pathWithJumps(points, jumps = [], radius = 5) {
 	return d
 }
 
+/** Fjerner like punkter etter hverandre og midtpunkter på rette strekk. */
+export function simplify(points) {
+	const same = (p, q) => Math.abs(p.x - q.x) < 0.01 && Math.abs(p.y - q.y) < 0.01
+	const dedup = points.filter((p, i) => i === 0 || !same(p, points[i - 1]))
+	return dedup.filter((p, i) => {
+		if (i === 0 || i === dedup.length - 1) return true
+		const a = dedup[i - 1]
+		const b = dedup[i + 1]
+		const collinear = (Math.abs(a.x - p.x) < 0.01 && Math.abs(p.x - b.x) < 0.01) || (Math.abs(a.y - p.y) < 0.01 && Math.abs(p.y - b.y) < 0.01)
+		return !collinear
+	})
+}
+
 /** Vinkel i grader for et segment fra p til q. */
 export function angle(p, q) {
 	return (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI

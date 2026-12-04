@@ -8,7 +8,7 @@ import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.3.0'
+export const LIB_VERSION = '0.4.0'
 
 const DOMAINS = [
 	['common', 'Common'],

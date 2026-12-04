@@ -20,8 +20,8 @@
 Kjente svakheter:
 - Paletten ligger over canvas og kan dekke elementer (zoomToFit tar ikke hensyn til den)
 - Alle elementer er rektangler (atferd skal ha avrundede hjørner osv.)
-- Ruting unngår ikke andre elementer, og flere relasjoner til samme side deler punkt (overlapper)
-- Ingen manuelle knekkpunkter
+- Manuelle knekkpunkter ligger fast i sidekoordinater og følger ikke med når elementene flyttes (som i draw.io). Ruten tilpasser bare endene
+- Hele siden rutes på nytt etter hver operasjon. Det kan bli tregt på store diagrammer (ikke målt)
 
 ## Fase 2: Full notasjon og draw.io-lignende redigering
 - [x] Shape-picker: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn (v0.2.0)
@@ -30,8 +30,10 @@ Kjente svakheter:
 - [ ] Alle 42 ArchiMate 4-elementer med riktige former (avrundet for atferd, skrå hjørner for motivasjon osv.) og ikoner
 - [ ] Alle relasjoner, inkludert access-varianter, influence-styrke og junction (Table B-1)
 - [ ] Bytte type på en eksisterende relasjon (meny med gyldige typer)
-- [ ] Ruting rundt elementer og fordeling av flere relasjoner langs samme side
-- [ ] Manuelle knekkpunkter og valg mellom rett og ortogonal linje per relasjon
+- [x] Ruting rundt elementer (A* på ortogonalt rutenett) og fordeling av relasjoner langs samme side (v0.4.0)
+- [x] Ruter som ville delt kanal, får hver sin fil (straff for overlapp, med toleranse for nesten like linjer)
+- [x] Flytte segmenter på valgt relasjon (manuelle knekkpunkter) og «Auto-rute» for å tilbakestille (v0.4.0)
+- [ ] Valg mellom rett og ortogonal linje per relasjon (propen `route` finnes, men mangler UI)
 - [ ] Nesting med semantisk tolkning
 
 ## Fase 3: Verktøy
