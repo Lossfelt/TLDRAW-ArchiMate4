@@ -12,24 +12,27 @@
 - [x] Element-shape for 6 typer med v4-navn, opprettet fra palett
 - [x] Relasjonsverktøy i UI: velg type i paletten, dra fra kilde til mål. Alle 11 typene
 - [x] Validering mot `data/relationships.json`: ugyldige blokkeres ved opprettelse, eksisterende relasjoner blir røde hvis de blir ugyldige
-- [x] Redigerbart navn (dobbeltklikk), verifisert via `setEditingShape`
-- [ ] **Bruker:** prøv `examples/fase1-prototype.tldraw` for hånd (dobbeltklikk, dra relasjoner, flytt elementer)
+- [x] Redigerbart navn (dobbeltklikk). Første versjon lukket feltet ved blur; rettet 2026-12-04
+- [x] Bruker har prøvd prototypen for hånd og vil gå videre
 - [ ] **Bruker:** åpne fila på en annen maskin. Må scriptet godkjennes?
 - [ ] **Bruker:** evaluer mot draw.io-forken: go/no-go for fase 2
 
-Kjente svakheter i prototypen:
+Kjente svakheter:
 - Paletten ligger over canvas og kan dekke elementer (zoomToFit tar ikke hensyn til den)
-- Ingen forhåndsvisning av linjen mens man drar en relasjon
-- Relasjoner går rett mellom sentrene, uten knekkpunkter og ruting
-- Alle elementer er rektangler (atferd skal ha avrundede hjørner osv., fase 2)
-- Meldingen om ugyldig relasjon ligger i paletten og forsvinner ved neste handling
+- Alle elementer er rektangler (atferd skal ha avrundede hjørner osv.)
+- Ruting unngår ikke andre elementer, og flere relasjoner til samme side deler punkt (overlapper)
+- Ingen manuelle knekkpunkter
 
-## Fase 2: Full notasjon
+## Fase 2: Full notasjon og draw.io-lignende redigering
+- [x] Shape-picker: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn (v0.2.0)
+- [x] Koblingshåndtak på elementer: dra til et element og velg blant gyldige relasjoner, eller slipp på tomt canvas og velg nytt element (v0.2.0)
+- [x] Ortogonal ruting (Z-form, rett linje ved overlapp) med hopp der linjene krysser (v0.3.0)
 - [ ] Alle 42 ArchiMate 4-elementer med riktige former (avrundet for atferd, skrå hjørner for motivasjon osv.) og ikoner
 - [ ] Alle relasjoner, inkludert access-varianter, influence-styrke og junction (Table B-1)
-- [ ] Palett og typevelger for relasjoner som bare viser gyldige typer
+- [ ] Bytte type på en eksisterende relasjon (meny med gyldige typer)
+- [ ] Ruting rundt elementer og fordeling av flere relasjoner langs samme side
+- [ ] Manuelle knekkpunkter og valg mellom rett og ortogonal linje per relasjon
 - [ ] Nesting med semantisk tolkning
-- [ ] Ortogonal ruting, kantforankring og knekkpunkter
 
 ## Fase 3: Verktøy
 - [ ] Lint-script (CLI) mot `.tldraw`

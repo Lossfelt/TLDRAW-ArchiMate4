@@ -4,7 +4,7 @@ Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med 
 
 Prosjektet er et alternativ og et supplement til den eksisterende draw.io-forken (`C:\Repositories\drawio-desktop`) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: prototypen fra fase 1 virker. Se [TODO.md](TODO.md).
+Status: fase 1 er ferdig, og fase 2 er i gang (v0.3.0). Se [TODO.md](TODO.md).
 
 ## Kom i gang
 
@@ -16,17 +16,23 @@ npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt
 npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
 ```
 
-I boardet legger paletten til venstre til elementer. Velg en relasjonstype og dra fra kilde til mål. Ugyldige relasjoner blokkeres, og meldingen viser hvilke typer som er tillatt. Dobbeltklikk på et element for å gi det navn. Eksempel: `examples/fase1-prototype.tldraw`.
+I boardet:
+- Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
+- Koblingshåndtak (blå prikker) vises på elementet du holder over eller har valgt. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt canvas og velg et nytt element.
+- Relasjonsknappene i paletten: velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
+- Relasjoner rutes ortogonalt og hopper over hverandre der de krysser.
+- Dobbeltklikk på et element for å gi det navn. Eksempel: `examples/fase1-prototype.tldraw`.
 
 ## Struktur
 
 ```
 src/board/          board-script som installeres i .tldraw-filer
   config.js         registrerer shapes, binding, verktøy og palett
-  model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri)
+  model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri, ruting)
   shapes/           ShapeUtil og BindingUtil for elementer og relasjoner
   tools/            relasjonsverktøyet
-  ui/               paletten
+  ui/               shape-picker, koblingshåndtak og menyer
+  actions.js        opprette elementer og relasjoner (deles av UI og verktøy)
 data/               relasjonstabell (B.5), kilde for model/relationships.js
 scripts/            build-data og install-board
 test/               node:test
