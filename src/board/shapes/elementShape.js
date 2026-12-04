@@ -73,15 +73,25 @@ export class ArchimateElementUtil extends ShapeUtil {
 		)
 	}
 
+	// Ingen onBlur: et ekte dobbeltklikk flytter fokus til canvas etter at feltet er
+	// åpnet, og ville lukket det med en gang. tldraw avslutter redigering ved klikk utenfor.
 	nameEditor(shape) {
 		const done = () => {
 			this.editor.setEditingShape(null)
+			this.editor.setCurrentTool('select.idle')
+		}
+		const focus = (el) => {
+			if (!el || el.dataset.focused) return
+			el.dataset.focused = '1'
+			setTimeout(() => {
+				el.focus()
+				el.select()
+			}, 30)
 		}
 		return h('textarea', {
-			autoFocus: true,
+			ref: focus,
 			defaultValue: shape.props.name,
 			onPointerDown: stopEventPropagation,
-			onFocus: (e) => e.currentTarget.select(),
 			onChange: (e) =>
 				this.editor.updateShape({ id: shape.id, type: shape.type, props: { name: e.currentTarget.value } }),
 			onKeyDown: (e) => {
@@ -90,7 +100,6 @@ export class ArchimateElementUtil extends ShapeUtil {
 					done()
 				}
 			},
-			onBlur: done,
 			style: {
 				width: '100%',
 				height: '100%',
