@@ -4,11 +4,12 @@ import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState } from 'react'
 import { RELATION_SHAPE, toPage } from '../shapes/relationShape.js'
 import { segments } from '../model/route.js'
-import { dragSegment } from '../model/manualRoute.js'
+import { dragSegment, snapDelta } from '../model/manualRoute.js'
 
 const SIZE = 10
 const MIN_SCREEN_LEN = 24
 const BLUE = '#2f80ed'
+const SNAP_PX = 8
 
 function useSelectedRelation(editor) {
 	return useValue(
@@ -55,7 +56,8 @@ export function SegmentHandles() {
 			onPointerMove: (e) => {
 				if (!drag || drag.i !== i) return
 				const p = page(e)
-				const delta = drag.orient === 'h' ? p.y - drag.start.y : p.x - drag.start.x
+				const raw = drag.orient === 'h' ? p.y - drag.start.y : p.x - drag.start.x
+				const delta = snapDelta(drag.base, i, raw, SNAP_PX / editor.getZoomLevel())
 				const waypoints = dragSegment(drag.base, i, delta)
 				if (waypoints) editor.updateShape({ id: drag.id, type: RELATION_SHAPE, props: { waypoints } })
 			},

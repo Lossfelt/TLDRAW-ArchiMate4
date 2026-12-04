@@ -104,3 +104,45 @@ test('nesten parallelle segmenter (under en halv fil fra hverandre) regnes som o
 	const shared = pts.some((p, i) => i > 0 && Math.abs(p.y - 99.3) < 4 && Math.abs(pts[i - 1].y - 99.3) < 4 && Math.abs(p.x - pts[i - 1].x) > 1)
 	assert.ok(!shared, JSON.stringify(pts))
 })
+
+test('motstående sider med overlapp gir rett linje selv om målet har flere porter', () => {
+	// Som på boardet: Business Actor -> sdfsdfdsf, der sdfsdfdsf også får en relasjon ovenfra-venstre.
+	const actor = box('actor', -226, 104, 160, 70)
+	const target = box('t', 525, 104, 160, 70)
+	const other = box('o', 0, -68, 160, 70)
+	const out = planRoutes([actor, target, other], [
+		{ id: 'r1', sourceId: 'actor', targetId: 't', route: 'orthogonal', waypoints: [] },
+		{ id: 'r2', sourceId: 'o', targetId: 't', route: 'orthogonal', waypoints: [] },
+	])
+	assert.equal(out.r1.length, 2, JSON.stringify(out.r1))
+	assert.equal(out.r1[0].y, out.r1[1].y)
+	assert.ok(Math.abs(out.r1[1].y - out.r2.at(-1).y) >= 10, 'portene holder avstand')
+})
+
+test('1 px forskjell i høyde gir likevel rett linje', () => {
+	const out = planRoutes([box('a', -146, 236, 160, 70), box('b', 114, 237, 160, 70)], [{ id: 'r', sourceId: 'a', targetId: 'b', route: 'orthogonal', waypoints: [] }])
+	assert.equal(out.r.length, 2)
+})
+
+test('ikke rett linje når et element ligger i veien', () => {
+	const out = planRoutes([box('a', 0, 0), box('m', 200, 0), box('b', 400, 0)], [{ id: 'r', sourceId: 'a', targetId: 'b', route: 'orthogonal', waypoints: [] }])
+	assert.ok(out.r.length > 2)
+})
+
+test('snapDelta snapper til linjen til et annet segment', async () => {
+	const { snapDelta } = await import('../src/board/model/manualRoute.js')
+	const pts = [{ x: 0, y: 139 }, { x: 500, y: 139 }, { x: 500, y: 150 }, { x: 525, y: 150 }]
+	assert.equal(snapDelta(pts, 2, -7, 8), -11)
+	assert.equal(snapDelta(pts, 2, -30, 8), -30)
+	const wps = dragSegment(pts, 2, -11)
+	assert.equal(routeThrough(box('a', -160, 104, 160, 70), box('b', 525, 104, 160, 70), wps).length, 2)
+})
+
+test('Z-rute legger midtsegmentet midt mellom elementene', () => {
+	const out = planRoutes([box('a', 0, 0), box('b', 400, 300)], [{ id: 'r', sourceId: 'a', targetId: 'b', route: 'orthogonal', waypoints: [] }])
+	const segs = segments(out.r)
+	const middle = segs[Math.floor(segs.length / 2)]
+	const c = middle.orient === 'v' ? middle.p.x : middle.p.y
+	const expected = middle.orient === 'v' ? 250 : 175
+	assert.ok(Math.abs(c - expected) < 1, JSON.stringify(out.r))
+})

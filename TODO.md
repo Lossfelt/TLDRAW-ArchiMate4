@@ -32,6 +32,8 @@ Kjente svakheter:
 - [ ] Bytte type på en eksisterende relasjon (meny med gyldige typer)
 - [x] Ruting rundt elementer (A* på ortogonalt rutenett) og fordeling av relasjoner langs samme side (v0.4.0)
 - [x] Ruter som ville delt kanal, får hver sin fil (straff for overlapp, med toleranse for nesten like linjer)
+- [x] Rett linje når sidene vender mot hverandre og overlapper, også når fordelingen ellers ville gitt en liten knekk. Midtsegmenter legges midt mellom endene (v0.4.1)
+- [x] Segmenter snapper til linjen til andre segmenter innenfor 8 skjermpiksler, så knekker kan fjernes (v0.4.1)
 - [x] Flytte segmenter på valgt relasjon (manuelle knekkpunkter) og «Auto-rute» for å tilbakestille (v0.4.0)
 - [ ] Valg mellom rett og ortogonal linje per relasjon (propen `route` finnes, men mangler UI)
 - [ ] Nesting med semantisk tolkning

@@ -61,3 +61,22 @@ export function dragSegment(points, i, delta) {
 	const to = i + 1 === pts.length - 1 ? pts.length : pts.length - 1
 	return pts.slice(from, to)
 }
+
+/**
+ * Justerer `delta` slik at segment i snapper til linjen til et annet segment med samme
+ * retning når det er nærmere enn `threshold`. Da forsvinner knekken når ruten forenkles.
+ */
+export function snapDelta(points, i, delta, threshold) {
+	const segs = segments(points)
+	const s = segs[i]
+	if (!s || s.orient === 'd') return delta
+	const axis = s.orient === 'h' ? 'y' : 'x'
+	const target = s.p[axis] + delta
+	let best = null
+	segs.forEach((t, j) => {
+		if (j === i || t.orient !== s.orient) return
+		const d = Math.abs(t.p[axis] - target)
+		if (d < threshold && (best === null || d < Math.abs(best - target))) best = t.p[axis]
+	})
+	return best === null ? delta : best - s.p[axis]
+}

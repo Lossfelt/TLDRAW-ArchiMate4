@@ -6,6 +6,9 @@ import { gridRoute, usedSegments } from './router.js'
 import { routeThrough } from './manualRoute.js'
 
 export const MARGIN = 14
+const MIN_PORT_GAP = 10
+const CORNER = 6
+const OPPOSITE = { e: 'w', w: 'e', n: 's', s: 'n' }
 const DIR = { e: { x: 1, y: 0 }, w: { x: -1, y: 0 }, n: { x: 0, y: -1 }, s: { x: 0, y: 1 } }
 
 const inflate = (b, m) => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m })
@@ -30,6 +33,53 @@ export function portOn(box, side, k, n) {
 	return { x: box.x + box.w * t, y: box.y + box.h }
 }
 
+const crossesBox = (p, q, o) => {
+	const x1 = Math.min(p.x, q.x)
+	const x2 = Math.max(p.x, q.x)
+	const y1 = Math.min(p.y, q.y)
+	const y2 = Math.max(p.y, q.y)
+	return x1 < o.x + o.w && x2 > o.x && y1 < o.y + o.h && y2 > o.y
+}
+
+/**
+ * Prøver å gjøre en automatisk relasjon helt rett når sidene vender mot hverandre:
+ * enden med færrest relasjoner på sin side flyttes til den andres høyde (eller midt i
+ * overlappet). Krever avstand til andre porter og fri sikt. Returnerer [pa, pb] eller null.
+ */
+function tryStraight(job, ports, ends, obstacles) {
+	const { r, a, b, sa, sb } = job
+	if (OPPOSITE[sa] !== sb) return null
+	const along = sa === 'e' || sa === 'w' ? 'y' : 'x'
+	const size = along === 'y' ? 'h' : 'w'
+	const lo = Math.max(a[along], b[along]) + CORNER
+	const hi = Math.min(a[along] + a[size], b[along] + b[size]) - CORNER
+	if (hi < lo) return null
+	const ka = `${r.id}|start`
+	const kb = `${r.id}|end`
+	const pa = ports.get(ka)
+	const pb = ports.get(kb)
+	const na = ends.get(`${sa}|${a.id}`).length
+	const nb = ends.get(`${sb}|${b.id}`).length
+	const preferred = nb > na ? [pb[along], pa[along]] : [pa[along], pb[along]]
+	const candidates = [...preferred, (lo + hi) / 2].filter((v) => v >= lo && v <= hi)
+	const freeOnSide = (side, box, key, v) =>
+		ends.get(`${side}|${box.id}`).every((e) => {
+			const k = `${e.relId}|${e.terminal}`
+			return k === key || Math.abs(ports.get(k)[along] - v) >= MIN_PORT_GAP
+		})
+	const others = obstacles.filter((o) => o.id !== a.id && o.id !== b.id)
+	for (const v of candidates) {
+		const p = { ...pa, [along]: v }
+		const q = { ...pb, [along]: v }
+		if (!freeOnSide(sa, a, ka, v) || !freeOnSide(sb, b, kb, v)) continue
+		if (others.some((o) => crossesBox(p, q, o))) continue
+		ports.set(ka, p)
+		ports.set(kb, q)
+		return [p, q]
+	}
+	return null
+}
+
 function distributePorts(ends, byId) {
 	const ports = new Map()
 	for (const [key, list] of ends) {
@@ -50,7 +100,7 @@ function distributePorts(ends, byId) {
  */
 export function planRoutes(elements, relations) {
 	const byId = new Map(elements.map((e) => [e.id, e]))
-	const obstacles = elements.map((e) => inflate(e, MARGIN))
+	const obstacles = elements.map((e) => ({ id: e.id, ...inflate(e, MARGIN) }))
 	const out = {}
 	const ends = new Map()
 	const auto = []
@@ -75,9 +125,15 @@ export function planRoutes(elements, relations) {
 	}
 
 	const ports = distributePorts(ends, byId)
-	const used = Object.values(out).flatMap(usedSegments)
 	auto.sort((p, q) => (p.r.id < q.r.id ? -1 : 1))
-	for (const { r, a, b, sa, sb } of auto) {
+	const rest = []
+	for (const job of auto) {
+		const straight = tryStraight(job, ports, ends, obstacles)
+		if (straight) out[job.r.id] = straight
+		else rest.push(job)
+	}
+	const used = Object.values(out).flatMap(usedSegments)
+	for (const { r, a, b, sa, sb } of rest) {
 		const pa = ports.get(`${r.id}|start`)
 		const pb = ports.get(`${r.id}|end`)
 		const s1 = { x: pa.x + DIR[sa].x * MARGIN, y: pa.y + DIR[sa].y * MARGIN }

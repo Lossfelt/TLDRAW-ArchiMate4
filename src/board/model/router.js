@@ -61,6 +61,8 @@ class Heap {
 
 const LANE = 8
 const OVERLAP_COST = 4
+// Svak preferanse for å legge segmenter midt mellom endene (bare for å bryte uavgjort).
+const CENTER_COST = 0.0005
 
 /** Lengden et steg deler med segmenter som allerede er brukt av andre ruter. */
 function overlapWith(used, x1, y1, x2, y2) {
@@ -96,8 +98,9 @@ export function usedSegments(points) {
  */
 export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 40, used = [] } = {}) {
 	const lanes = (orient) => used.filter((u) => u.orient === orient).flatMap((u) => [u.c - LANE, u.c + LANE])
-	const xs = uniqSorted([start.x, end.x, ...obstacles.flatMap((o) => [o.x, o.x + o.w]), ...lanes('v')])
-	const ys = uniqSorted([start.y, end.y, ...obstacles.flatMap((o) => [o.y, o.y + o.h]), ...lanes('h')])
+	const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
+	const xs = uniqSorted([start.x, end.x, mid.x, ...obstacles.flatMap((o) => [o.x, o.x + o.w]), ...lanes('v')])
+	const ys = uniqSorted([start.y, end.y, mid.y, ...obstacles.flatMap((o) => [o.y, o.y + o.h]), ...lanes('h')])
 	const nx = xs.length
 	const ny = ys.length
 	const find = (arr, v) => arr.indexOf(Math.round(v * 100) / 100)
@@ -130,6 +133,7 @@ export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 
 			if (!isGoal && strictlyInside(obstacles, xs[ni], ys[nj])) continue
 			if (strictlyInside(obstacles, (xs[i] + xs[ni]) / 2, (ys[j] + ys[nj]) / 2)) continue
 			let step = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j])
+			step += CENTER_COST * step * (nj === j ? Math.abs(ys[j] - mid.y) : Math.abs(xs[i] - mid.x))
 			if (used.length) step += OVERLAP_COST * overlapWith(used, xs[i], ys[j], xs[ni], ys[nj])
 			if (nd !== d) step += bendCost
 			if (isGoal && nd !== goalDir) step += bendCost
