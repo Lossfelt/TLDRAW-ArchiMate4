@@ -23,4 +23,4 @@ Les [README.md](README.md) for mål og arkitektur, og [TODO.md](TODO.md) for pla
 - `src/board/model/relationships.js` genereres med `npm run build:data`. En test feiler hvis den ikke er i synk.
 - Ikke installer globale verktøy uten å spørre brukeren.
 - `tq` fra Git Bash: sett `MSYS_NO_PATHCONV=1` og bruk stien `C:/Users/<bruker>/skills/tldraw-offline/tq.mjs`. Ellers gjør Git Bash om `/api/...` til en Windows-sti.
-- Board-scriptet redigeres i `spikes/.../script/` (eller senere `src/`) og kopieres til boardets `scriptDir`. Endres props på en shape, må eksisterende shapes migreres eller slettes først.
+- Board-scriptet redigeres i `src/board/` og installeres med `npm run install-board -- <docnavn>`. Rediger aldri boardets `scriptDir` direkte. Endres props på en shape, må eksisterende shapes migreres eller slettes først.
