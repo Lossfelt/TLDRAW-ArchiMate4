@@ -10,26 +10,38 @@ import {
 	createShapePropsMigrationSequence,
 } from 'tldraw'
 import { createElement as h } from 'react'
-import { ELEMENT_TYPES, fillFor } from '../model/elements.js'
-import { icon } from './icons.js'
+import { ELEMENT_TYPES } from '../model/elements.js'
+import { outlinePath, labelBox } from '../model/outlines.js'
+import { ElementSvg, elementParts } from './elementSvg.js'
 
 export const ELEMENT_SHAPE = 'archimate-element'
 
 // Nye props krever en ny versjon her, ellers blir eksisterende boards ugyldige.
 const versions = createShapePropsMigrationIds(ELEMENT_SHAPE, { AddLayer: 1 })
 
-const BOX = {
-	border: '1px solid #000',
-	boxSizing: 'border-box',
-	display: 'flex',
-	alignItems: 'center',
-	justifyContent: 'center',
-	fontFamily: 'Arial, sans-serif',
-	fontSize: 13,
-	textAlign: 'center',
-	padding: '4px 26px 4px 6px',
-	position: 'relative',
-	overflow: 'hidden',
+const FONT = { family: 'Arial, sans-serif', size: 13 }
+
+function labelStyle(kind, w, h, hasIcon) {
+	const b = labelBox(kind, w, h, hasIcon)
+	const topLeft = b.align === 'top-left'
+	return {
+		position: 'absolute', left: b.left, top: b.top, right: b.right, bottom: b.bottom,
+		display: 'flex', alignItems: 'center', justifyContent: topLeft ? 'flex-start' : 'center',
+		textAlign: topLeft ? 'left' : 'center', fontFamily: FONT.family, fontSize: FONT.size,
+		fontWeight: topLeft ? 'bold' : 'normal', overflow: 'hidden', lineHeight: 1.2, overflowWrap: 'anywhere',
+	}
+}
+
+// Grov tekstbryting for eksport: SVG har ingen automatisk linjebryting.
+function wrap(text, width) {
+	const max = Math.max(4, Math.floor(width / (FONT.size * 0.55)))
+	const lines = []
+	for (const word of text.split(/\s+/)) {
+		const last = lines.at(-1)
+		if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word
+		else lines.push(word)
+	}
+	return lines
 }
 
 export class ArchimateElementUtil extends ShapeUtil {
@@ -58,19 +70,40 @@ export class ArchimateElementUtil extends ShapeUtil {
 	}
 
 	getGeometry(shape) {
-		return new Rectangle2d({ width: shape.props.w, height: shape.props.h, isFilled: true })
+		// Grouping er hul, så elementer inni kan velges og flyttes.
+		const isFilled = shape.props.elementType !== 'Grouping'
+		return new Rectangle2d({ width: shape.props.w, height: shape.props.h, isFilled })
 	}
 
 	component(shape) {
-		const { elementType, name, layer } = shape.props
+		const { elementType, name, layer, w, h: height } = shape.props
 		const def = ELEMENT_TYPES[elementType]
 		const editing = this.editor.getEditingShapeId() === shape.id
+		const kind = def?.outline ?? 'rect'
 		return h(
 			HTMLContainer,
-			{ style: { ...BOX, background: fillFor(elementType, layer) }, title: def?.label ?? elementType },
-			editing ? this.nameEditor(shape) : name || def?.label || elementType,
-			icon(def?.icon)
+			{ style: { position: 'relative', width: w, height, overflow: 'visible' }, title: def?.label ?? elementType },
+			h(ElementSvg, { elementType, layer, w, h: height }),
+			h('div', { style: labelStyle(kind, w, height, !!def?.icon) }, editing ? this.nameEditor(shape) : name || def?.label || elementType)
 		)
+	}
+
+	toSvg(shape) {
+		const { elementType, name, layer, w, h: height } = shape.props
+		const def = ELEMENT_TYPES[elementType]
+		const kind = def?.outline ?? 'rect'
+		const b = labelBox(kind, w, height, !!def?.icon)
+		const topLeft = b.align === 'top-left'
+		const lines = wrap(name || def?.label || elementType, w - b.left - b.right)
+		const lh = FONT.size * 1.2
+		const cx = topLeft ? b.left : b.left + (w - b.left - b.right) / 2
+		const cy = b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
+		const text = h(
+			'text',
+			{ fontFamily: FONT.family, fontSize: FONT.size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
+			...lines.map((l, i) => h('tspan', { key: i, x: cx, y: cy + i * lh }, l))
+		)
+		return h('g', null, ...elementParts(elementType, layer, w, height), text)
 	}
 
 	// Ingen onBlur: et ekte dobbeltklikk flytter fokus til canvas etter at feltet er
@@ -115,9 +148,8 @@ export class ArchimateElementUtil extends ShapeUtil {
 	}
 
 	getIndicatorPath(shape) {
-		const p = new Path2D()
-		p.rect(0, 0, shape.props.w, shape.props.h)
-		return p
+		const kind = ELEMENT_TYPES[shape.props.elementType]?.outline ?? 'rect'
+		return new Path2D(outlinePath(kind, shape.props.w, shape.props.h))
 	}
 
 	onResize(shape, info) {

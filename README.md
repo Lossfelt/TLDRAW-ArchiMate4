@@ -4,7 +4,7 @@ Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med 
 
 Prosjektet er et alternativ og et supplement til den eksisterende draw.io-forken (`C:\Repositories\drawio-desktop`) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: fase 1 er ferdig, og fase 2 er i gang (v0.4.1). Se [TODO.md](TODO.md).
+Status: fase 1 er ferdig, og fase 2 er i gang (v0.5.0). Se [TODO.md](TODO.md).
 
 ## Kom i gang
 

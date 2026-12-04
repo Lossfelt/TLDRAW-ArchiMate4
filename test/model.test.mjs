@@ -35,3 +35,21 @@ test('clipToBox treffer kanten', () => {
 	assert.deepEqual(clipToBox(box, { x: 50, y: -100 }), { x: 50, y: 0 })
 	assert.deepEqual(clipToBox(box, { x: 50, y: 25 }), { x: 50, y: 25 })
 })
+
+test('alle 42 elementtyper er med, med omriss og ikon som finnes', async () => {
+	const { OUTLINE_KINDS, outlinePath } = await import('../src/board/model/outlines.js')
+	const { DOMAINS } = await import('../src/board/model/elements.js')
+	assert.equal(Object.keys(ELEMENT_TYPES).length, 42)
+	assert.deepEqual(Object.keys(ELEMENT_TYPES).sort(), Object.keys(TABLE).sort())
+	const domains = new Set(DOMAINS.map(([d]) => d))
+	// icons.js importerer react, som ikke er installert: les nøklene fra kildeteksten.
+	const iconSrc = readFileSync(new URL('../src/board/shapes/icons.js', import.meta.url), 'utf8')
+	const iconKeys = new Set([...iconSrc.matchAll(/^\s+(\w+): [[\w]/gm)].map((m) => m[1]))
+	for (const [type, def] of Object.entries(ELEMENT_TYPES)) {
+		assert.ok(domains.has(def.domain), `${type}: ukjent domene`)
+		assert.ok(OUTLINE_KINDS.includes(def.outline), `${type}: ukjent omriss`)
+		assert.ok(def.icon === null || iconKeys.has(def.icon), `${type}: mangler ikon ${def.icon}`)
+		assert.ok(LAYER_FILL[defaultLayer(type)], `${type}: lag uten farge`)
+		assert.match(outlinePath(def.outline, 160, 70), /^M[\d. ]+.*Z$/, type)
+	}
+})

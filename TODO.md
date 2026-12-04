@@ -27,7 +27,7 @@ Kjente svakheter:
 - [x] Shape-picker: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn (v0.2.0)
 - [x] Koblingshåndtak på elementer: dra til et element og velg blant gyldige relasjoner, eller slipp på tomt canvas og velg nytt element (v0.2.0)
 - [x] Ortogonal ruting (Z-form, rett linje ved overlapp) med hopp der linjene krysser (v0.3.0)
-- [ ] Alle 42 ArchiMate 4-elementer med riktige former (avrundet for atferd, skrå hjørner for motivasjon osv.) og ikoner
+- [x] Alle 42 ArchiMate 4-elementer med riktige former (avrundet for atferd, skrå hjørner for motivasjon, sky, ellipse, objekt, produkt, leveranse, grouping) og ikoner, også i eksport (v0.5.0). Galleri: `examples/alle-elementer.tldraw`
 - [ ] Alle relasjoner, inkludert access-varianter, influence-styrke og junction (Table B-1)
 - [ ] Bytte type på en eksisterende relasjon (meny med gyldige typer)
 - [x] Ruting rundt elementer (A* på ortogonalt rutenett) og fordeling av relasjoner langs samme side (v0.4.0)

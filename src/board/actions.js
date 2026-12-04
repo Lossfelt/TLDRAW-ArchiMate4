@@ -10,16 +10,21 @@ import { say } from './state.js'
 export const ELEMENT_SIZE = { w: 160, h: 70 }
 
 /** Oppretter et element sentrert på `center` (sidekoordinater). Returnerer id. */
+const GROUPING_SIZE = { w: 320, h: 200 }
+
 export function addElement(editor, elementType, center, layer = defaultLayer(elementType)) {
 	const id = createShapeId()
+	const size = elementType === 'Grouping' ? GROUPING_SIZE : ELEMENT_SIZE
 	editor.createShape({
 		id,
 		type: ELEMENT_SHAPE,
-		x: center.x - ELEMENT_SIZE.w / 2,
-		y: center.y - ELEMENT_SIZE.h / 2,
-		props: { elementType, layer, name: '' },
+		x: center.x - size.w / 2,
+		y: center.y - size.h / 2,
+		props: { elementType, layer, name: '', ...size },
 		meta: { archimateType: elementType, elementId: `id-${id.slice(6)}`, layer },
 	})
+	// Grouping skal ligge bak elementene den omslutter.
+	if (elementType === 'Grouping') editor.sendToBack([id])
 	say(`${ELEMENT_TYPES[elementType]?.label ?? elementType} lagt til. Dobbeltklikk for å gi navn.`)
 	return id
 }

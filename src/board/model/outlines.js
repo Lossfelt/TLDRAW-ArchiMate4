@@ -1,0 +1,86 @@
+// Omriss for elementene i boksnotasjon, som SVG-stier. Ren logikk: brukes både av
+// komponenten, eksporten (toSvg) og markeringsrammen (Path2D godtar SVG-stier).
+const r = (v) => Math.round(v * 100) / 100
+const ROUND = 10
+const OCT = 10
+
+export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping']
+
+const objectBand = (h) => Math.min(16, h * 0.25)
+const groupingTab = (w, h) => ({ tw: Math.min(w * 0.6, 140), th: Math.min(20, h * 0.4) })
+const wave = (h) => Math.min(10, h * 0.15)
+
+// Sky i en 100x60-boks, skalert til w x h.
+const CLOUD = [
+	[25, 56], [6, 57, 1, 36, 16, 30], [9, 13, 34, 4, 46, 13], [54, 0, 80, 3, 81, 17],
+	[99, 18, 101, 44, 86, 49], [86, 60, 63, 62, 56, 55], [46, 62, 31, 62, 25, 56],
+]
+
+function cloud(w, h) {
+	const sx = w / 100
+	const sy = h / 60
+	const pt = (x, y) => `${r(x * sx)} ${r(y * sy)}`
+	const [[x0, y0], ...curves] = CLOUD
+	return `M${pt(x0, y0)}` + curves.map(([a, b, c, d, e, f]) => `C${pt(a, b)} ${pt(c, d)} ${pt(e, f)}`).join('') + 'Z'
+}
+
+/** Ytre omriss som SVG-sti. */
+export function outlinePath(kind, w, h) {
+	switch (kind) {
+		case 'rounded': {
+			const k = Math.min(ROUND, w / 2, h / 2)
+			return `M${k} 0H${r(w - k)}A${k} ${k} 0 0 1 ${w} ${k}V${r(h - k)}A${k} ${k} 0 0 1 ${r(w - k)} ${h}H${k}A${k} ${k} 0 0 1 0 ${r(h - k)}V${k}A${k} ${k} 0 0 1 ${k} 0Z`
+		}
+		case 'oct': {
+			const c = Math.min(OCT, w / 4, h / 4)
+			return `M0 ${c}L${c} 0H${r(w - c)}L${w} ${c}V${r(h - c)}L${r(w - c)} ${h}H${c}L0 ${r(h - c)}Z`
+		}
+		case 'ellipse':
+			return `M0 ${r(h / 2)}A${r(w / 2)} ${r(h / 2)} 0 1 0 ${w} ${r(h / 2)}A${r(w / 2)} ${r(h / 2)} 0 1 0 0 ${r(h / 2)}Z`
+		case 'cloud':
+			return cloud(w, h)
+		case 'deliverable': {
+			const k = wave(h)
+			return `M0 0H${w}V${r(h - k)}C${r(w * 0.75)} ${r(h - 3 * k)} ${r(w * 0.25)} ${r(h + k)} 0 ${r(h - k)}Z`
+		}
+		case 'grouping': {
+			const { tw, th } = groupingTab(w, h)
+			return `M0 0H${r(tw)}V${r(th)}H${w}V${h}H0Z`
+		}
+		default:
+			return `M0 0H${w}V${h}H0Z`
+	}
+}
+
+/** Indre linjer (topplinje i objekt, fane i produkt og grouping), eller null. */
+export function innerPath(kind, w, h) {
+	if (kind === 'object') return `M0 ${r(objectBand(h))}H${w}`
+	if (kind === 'product') return `M0 ${r(objectBand(h))}H${r(w / 2)}V0`
+	if (kind === 'grouping') {
+		const { tw, th } = groupingTab(w, h)
+		return `M0 ${r(th)}H${r(tw)}`
+	}
+	return null
+}
+
+/**
+ * Hvor navnet står: innrykk fra kantene (px) og justering.
+ * align 'center' = midt i boksen, 'top-left' = i fanen (grouping).
+ */
+export function labelBox(kind, w, h, hasIcon) {
+	const side = hasIcon ? 26 : 6
+	switch (kind) {
+		case 'object':
+		case 'product':
+			return { top: objectBand(h) + 2, right: 6, bottom: 4, left: 6, align: 'center' }
+		case 'grouping':
+			return { top: 0, right: w - groupingTab(w, h).tw, bottom: h - groupingTab(w, h).th, left: 6, align: 'top-left' }
+		case 'ellipse':
+		case 'cloud':
+			return { top: h * 0.15, right: w * 0.15, bottom: h * 0.15, left: w * 0.15, align: 'center' }
+		case 'deliverable':
+			return { top: 4, right: 6, bottom: 2 * wave(h), left: 6, align: 'center' }
+		default:
+			return { top: 4, right: side, bottom: 4, left: 6, align: 'center' }
+	}
+}

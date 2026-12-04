@@ -1,32 +1,96 @@
-// ArchiMate 4-elementtyper i prototypen. Nøklene matcher data/relationships.json.
-// domain: hvilket domene typen er definert i (Common-elementer brukes på alle lag).
+// De 42 elementtypene i ArchiMate 4. Nøklene matcher data/relationships.json.
+// domain: hvor typen er definert (Common-elementer brukes på alle lag).
+// outline: omriss i boksnotasjon (se model/outlines.js). icon: ikon øverst til høyre.
+const el = (domain, label, outline, icon) => ({ domain, label, outline, icon })
+
 export const ELEMENT_TYPES = {
-	BusinessActor: { domain: 'business', icon: 'actor', label: 'Business Actor' },
-	Role: { domain: 'common', icon: 'role', label: 'Role' },
-	Process: { domain: 'common', icon: 'process', label: 'Process' },
-	ApplicationComponent: { domain: 'application', icon: 'component', label: 'Application Component' },
-	Service: { domain: 'common', icon: 'service', label: 'Service' },
-	Node: { domain: 'technology', icon: 'node', label: 'Node' },
+	// Common
+	Role: el('common', 'Role', 'rect', 'role'),
+	Collaboration: el('common', 'Collaboration', 'rect', 'collaboration'),
+	Path: el('common', 'Path', 'rect', 'path'),
+	Service: el('common', 'Service', 'rounded', 'service'),
+	Process: el('common', 'Process', 'rounded', 'process'),
+	Function: el('common', 'Function', 'rounded', 'function'),
+	Event: el('common', 'Event', 'rounded', 'event'),
+	Grouping: el('common', 'Grouping', 'grouping', null),
+	Location: el('common', 'Location', 'rect', 'location'),
+	// Motivation
+	Stakeholder: el('motivation', 'Stakeholder', 'oct', 'role'),
+	Driver: el('motivation', 'Driver', 'oct', 'driver'),
+	Assessment: el('motivation', 'Assessment', 'oct', 'assessment'),
+	Goal: el('motivation', 'Goal', 'oct', 'goal'),
+	Outcome: el('motivation', 'Outcome', 'oct', 'outcome'),
+	Principle: el('motivation', 'Principle', 'oct', 'principle'),
+	Requirement: el('motivation', 'Requirement', 'oct', 'requirement'),
+	Meaning: el('motivation', 'Meaning', 'cloud', null),
+	Value: el('motivation', 'Value', 'ellipse', null),
+	// Strategy
+	Resource: el('strategy', 'Resource', 'rect', 'resource'),
+	Capability: el('strategy', 'Capability', 'rounded', 'capability'),
+	ValueStream: el('strategy', 'Value Stream', 'rounded', 'valueStream'),
+	CourseofAction: el('strategy', 'Course of Action', 'rounded', 'course'),
+	// Business
+	BusinessActor: el('business', 'Business Actor', 'rect', 'actor'),
+	BusinessInterface: el('business', 'Business Interface', 'rect', 'interface'),
+	BusinessObject: el('business', 'Business Object', 'object', null),
+	Product: el('business', 'Product', 'product', null),
+	// Application
+	ApplicationComponent: el('application', 'Application Component', 'rect', 'component'),
+	ApplicationInterface: el('application', 'Application Interface', 'rect', 'interface'),
+	DataObject: el('application', 'Data Object', 'object', null),
+	// Technology (inkl. fysiske elementer)
+	Node: el('technology', 'Node', 'rect', 'node'),
+	Device: el('technology', 'Device', 'rect', 'device'),
+	SystemSoftware: el('technology', 'System Software', 'rect', 'systemSoftware'),
+	TechnologyInterface: el('technology', 'Technology Interface', 'rect', 'interface'),
+	CommunicationNetwork: el('technology', 'Communication Network', 'rect', 'network'),
+	Artifact: el('technology', 'Artifact', 'rect', 'artifact'),
+	Equipment: el('technology', 'Equipment', 'rect', 'equipment'),
+	Facility: el('technology', 'Facility', 'rect', 'facility'),
+	DistributionNetwork: el('technology', 'Distribution Network', 'rect', 'distribution'),
+	Material: el('technology', 'Material', 'rect', 'material'),
+	// Implementation and Migration
+	WorkPackage: el('implementation', 'Work Package', 'rounded', 'workPackage'),
+	Deliverable: el('implementation', 'Deliverable', 'deliverable', null),
+	Plateau: el('implementation', 'Plateau', 'rect', 'plateau'),
 }
+
+export const DOMAINS = [
+	['common', 'Common'],
+	['motivation', 'Motivation'],
+	['strategy', 'Strategy'],
+	['business', 'Business'],
+	['application', 'Application'],
+	['technology', 'Technology'],
+	['implementation', 'Implementation & Migration'],
+]
 
 // Farger per lag. Konvensjon fra spesifikasjonens eksempler (§3.6), uten semantikk.
 export const LAYER_FILL = {
+	motivation: '#ccccff',
+	strategy: '#f5deaa',
 	business: '#ffffb5',
 	application: '#b5ffff',
 	technology: '#c9e7b7',
+	implementation: '#ffe0e0',
 	common: '#e0dcd5',
 }
 
 export const LAYERS = Object.keys(LAYER_FILL)
 
+// Grouping og Location hører ikke til et bestemt lag.
+const LAYERLESS = new Set(['Grouping', 'Location'])
+
 // Common-elementer arver farge fra laget de brukes i (props.layer).
 export function fillFor(elementType, layer) {
+	if (elementType === 'Grouping') return 'none'
 	const def = ELEMENT_TYPES[elementType]
 	return LAYER_FILL[layer] ?? LAYER_FILL[def?.domain] ?? LAYER_FILL.common
 }
 
 // Standardlag når et element opprettes.
 export function defaultLayer(elementType) {
+	if (LAYERLESS.has(elementType)) return 'common'
 	const domain = ELEMENT_TYPES[elementType]?.domain
 	return domain === 'common' ? 'business' : domain ?? 'common'
 }

@@ -1,36 +1,33 @@
 // Shape-picker til venstre: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn.
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState, useRef } from 'react'
-import { ELEMENT_TYPES, fillFor, defaultLayer } from '../model/elements.js'
+import { ELEMENT_TYPES, DOMAINS, defaultLayer } from '../model/elements.js'
 import { RELATION_TYPES } from '../model/notation.js'
-import { icon } from '../shapes/icons.js'
+import { ElementSvg } from '../shapes/elementSvg.js'
 import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.4.1'
+export const LIB_VERSION = '0.5.0'
 
-const DOMAINS = [
-	['common', 'Common'],
-	['business', 'Business'],
-	['application', 'Application'],
-	['technology', 'Technology'],
-]
 const PANEL = {
-	position: 'absolute', top: 56, left: 8, width: 196, maxHeight: 'calc(100% - 140px)', overflowY: 'auto',
+	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
 	background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: 8, fontFamily: 'Arial, sans-serif',
 	fontSize: 12, pointerEvents: 'all', boxShadow: '0 1px 4px rgba(0,0,0,.15)',
 }
 const HEADER = { color: '#666', margin: '8px 0 4px', fontWeight: 'bold', fontSize: 11 }
-const GRID = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }
-const TILE = { cursor: 'grab', textAlign: 'center', fontSize: 10, color: '#333', userSelect: 'none', touchAction: 'none' }
-const MINI = { position: 'relative', height: 36, border: '1px solid #000', margin: '0 auto 2px' }
+const GRID = { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }
+const TILE = { cursor: 'grab', textAlign: 'center', fontSize: 9, lineHeight: 1.1, color: '#333', userSelect: 'none', touchAction: 'none' }
+const MINI = { w: 52, h: 30 }
+const mini = (type, layer, scale = 1) =>
+	h('div', { style: { position: 'relative', width: MINI.w * scale, height: MINI.h * scale, margin: '0 auto 2px' } },
+		h(ElementSvg, { elementType: type, layer, w: MINI.w * scale, h: MINI.h * scale }))
 const MSG_COLOR = { info: '#333', warn: '#8a5a00', error: '#d40000' }
 
 function Tile({ editor, type, def, panelRef }) {
 	const [ghost, setGhost] = useState(null)
 	const start = useRef(null)
-	const fill = fillFor(type, defaultLayer(type))
+	const layer = defaultLayer(type)
 	const finish = (e) => {
 		const moved = start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 5
 		start.current = null
@@ -56,9 +53,9 @@ function Tile({ editor, type, def, panelRef }) {
 			onPointerMove: (e) => start.current && setGhost({ x: e.clientX, y: e.clientY }),
 			onPointerUp: finish,
 		},
-		h('div', { style: { ...MINI, background: fill } }, icon(def.icon)),
+		mini(type, layer),
 		def.label,
-		ghost && h('div', { style: { ...MINI, width: 80, background: fill, position: 'fixed', left: ghost.x - 40, top: ghost.y - 18, opacity: 0.7, pointerEvents: 'none', zIndex: 1000 } }, icon(def.icon))
+		ghost && h('div', { style: { position: 'fixed', left: ghost.x - 40, top: ghost.y - 23, opacity: 0.7, pointerEvents: 'none', zIndex: 1000 } }, mini(type, layer, 1.6))
 	)
 }
 
