@@ -18,7 +18,9 @@ Les [README.md](README.md) for mål og arkitektur, og [TODO.md](TODO.md) for pla
 
 ## Verktøy
 
-- Node/TypeScript. Velg pakkebehandler ved oppstart av fase 1, og dokumenter valget her.
+- Node 22+ og npm, uten avhengigheter så langt. Tester: `npm test` (node:test). Board-koden er ren JS (ESM, `createElement` i stedet for JSX), fordi board-scripts ikke har noe byggesteg.
+- Ren logikk ligger i `src/board/model/` og importerer ikke `tldraw`, slik at den kan testes i Node. Alt som bruker `tldraw` eller `react`, ligger i `shapes/`, `tools/` og `ui/`.
+- `src/board/model/relationships.js` genereres med `npm run build:data`. En test feiler hvis den ikke er i synk.
 - Ikke installer globale verktøy uten å spørre brukeren.
 - `tq` fra Git Bash: sett `MSYS_NO_PATHCONV=1` og bruk stien `C:/Users/<bruker>/skills/tldraw-offline/tq.mjs`. Ellers gjør Git Bash om `/api/...` til en Windows-sti.
 - Board-scriptet redigeres i `spikes/.../script/` (eller senere `src/`) og kopieres til boardets `scriptDir`. Endres props på en shape, må eksisterende shapes migreres eller slettes først.

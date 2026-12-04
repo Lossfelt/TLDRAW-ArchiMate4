@@ -1,0 +1,20 @@
+// Board-config for tldraw Desktop: registrerer ArchiMate-shapes, binding, verktøy og palett.
+import { createElement as h, Fragment } from 'react'
+import { ArchimateElementUtil } from './shapes/elementShape.js'
+import { ArchimateRelationUtil, ArchimateRelBindingUtil } from './shapes/relationShape.js'
+import { ArchimateRelationTool } from './tools/relationTool.js'
+import { Palette } from './ui/palette.js'
+
+export default function ({ config }) {
+	config.shapeUtils.push(ArchimateElementUtil, ArchimateRelationUtil)
+	config.bindingUtils.push(ArchimateRelBindingUtil)
+	config.tools.push(ArchimateRelationTool)
+
+	// Behold appens egen InFrontOfTheCanvas hvis den finnes.
+	const Prev = config.components?.InFrontOfTheCanvas
+	config.components = {
+		...config.components,
+		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(Palette)),
+	}
+	return config
+}

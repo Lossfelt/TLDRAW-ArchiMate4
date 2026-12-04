@@ -4,7 +4,34 @@ Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med 
 
 Prosjektet er et alternativ og et supplement til den eksisterende draw.io-forken (`C:\Repositories\drawio-desktop`) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: planlegging. Se [TODO.md](TODO.md).
+Status: prototypen fra fase 1 virker. Se [TODO.md](TODO.md).
+
+## Kom i gang
+
+Krever at tldraw Desktop kjører, og Node 22 eller nyere.
+
+```bash
+npm test                                         # enhetstester for modell og validering
+npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt board med biblioteket
+npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
+```
+
+I boardet legger paletten til venstre til elementer. Velg en relasjonstype og dra fra kilde til mål. Ugyldige relasjoner blokkeres, og meldingen viser hvilke typer som er tillatt. Dobbeltklikk på et element for å gi det navn. Eksempel: `examples/fase1-prototype.tldraw`.
+
+## Struktur
+
+```
+src/board/          board-script som installeres i .tldraw-filer
+  config.js         registrerer shapes, binding, verktøy og palett
+  model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri)
+  shapes/           ShapeUtil og BindingUtil for elementer og relasjoner
+  tools/            relasjonsverktøyet
+  ui/               paletten
+data/               relasjonstabell (B.5), kilde for model/relationships.js
+scripts/            build-data og install-board
+test/               node:test
+spikes/, docs/      fase 0
+```
 
 ## Hvorfor tldraw
 
