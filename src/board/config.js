@@ -4,6 +4,7 @@ import { ArchimateElementUtil } from './shapes/elementShape.js'
 import { ArchimateRelationUtil, ArchimateRelBindingUtil } from './shapes/relationShape.js'
 import { ArchimateRelationTool } from './tools/relationTool.js'
 import { Palette } from './ui/palette.js'
+import { Connector } from './ui/connector.js'
 
 export default function ({ config }) {
 	config.shapeUtils.push(ArchimateElementUtil, ArchimateRelationUtil)
@@ -14,7 +15,7 @@ export default function ({ config }) {
 	const Prev = config.components?.InFrontOfTheCanvas
 	config.components = {
 		...config.components,
-		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(Palette)),
+		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(Connector), h(Palette)),
 	}
 	return config
 }
