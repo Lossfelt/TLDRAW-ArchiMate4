@@ -14,3 +14,23 @@ export const NOTATION = {
 }
 
 export const RELATION_TYPES = Object.keys(NOTATION)
+
+// Varianter (props på relasjonen). Access: pilen viser skriving (mot objektet), lesing
+// (mot den aktive parten), begge eller ingen (uspesifisert). Influence: fortegn/styrke
+// som etikett, tom = uspesifisert (§5.2.3). Association: rettet med halv pilspiss.
+export const ACCESS_TYPES = ['write', 'read', 'readwrite', 'access']
+export const ACCESS_LABEL = { write: 'Write', read: 'Read', readwrite: 'Read/write', access: 'Access' }
+export const INFLUENCE_STRENGTHS = ['', '++', '+', '0', '-', '--']
+
+/** Notasjon for en relasjon med varianter: {dash, start, end, label}. */
+export function notationFor(relType, { accessType = 'write', strength = '', directed = false } = {}) {
+	const n = { label: '', ...(NOTATION[relType] ?? NOTATION.Association) }
+	if (relType === 'Access') {
+		const head = 'arrowOpenSmall'
+		n.start = accessType === 'read' || accessType === 'readwrite' ? head : null
+		n.end = accessType === 'write' || accessType === 'readwrite' ? head : null
+	}
+	if (relType === 'Influence') n.label = strength
+	if (relType === 'Association' && directed) n.end = 'halfArrow'
+	return n
+}

@@ -4,7 +4,7 @@ const r = (v) => Math.round(v * 100) / 100
 const ROUND = 10
 const OCT = 10
 
-export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping']
+export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping', 'junction']
 
 const objectBand = (h) => Math.min(16, h * 0.25)
 const groupingTab = (w, h) => ({ tw: Math.min(w * 0.6, 140), th: Math.min(20, h * 0.4) })
@@ -36,6 +36,7 @@ export function outlinePath(kind, w, h) {
 			return `M0 ${c}L${c} 0H${r(w - c)}L${w} ${c}V${r(h - c)}L${r(w - c)} ${h}H${c}L0 ${r(h - c)}Z`
 		}
 		case 'ellipse':
+		case 'junction':
 			return `M0 ${r(h / 2)}A${r(w / 2)} ${r(h / 2)} 0 1 0 ${w} ${r(h / 2)}A${r(w / 2)} ${r(h / 2)} 0 1 0 0 ${r(h / 2)}Z`
 		case 'cloud':
 			return cloud(w, h)
@@ -75,6 +76,8 @@ export function labelBox(kind, w, h, hasIcon) {
 			return { top: objectBand(h) + 2, right: 6, bottom: 4, left: 6, align: 'center' }
 		case 'grouping':
 			return { top: 0, right: w - groupingTab(w, h).tw, bottom: h - groupingTab(w, h).th, left: 6, align: 'top-left' }
+		case 'junction':
+			return { top: h + 2, right: -60, bottom: -20, left: -60, align: 'below' }
 		case 'ellipse':
 		case 'cloud':
 			return { top: h * 0.15, right: w * 0.15, bottom: h * 0.15, left: w * 0.15, align: 'center' }

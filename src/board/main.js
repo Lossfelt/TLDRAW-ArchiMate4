@@ -3,6 +3,7 @@
 import { planRoutes } from './model/layout.js'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
 import { RELATION_SHAPE, REL_BINDING, endpoints } from './shapes/relationShape.js'
+import { isJunction } from './model/junction.js'
 
 const same = (u, v) => Math.abs(u - v) < 0.01
 
@@ -20,7 +21,7 @@ export function rerouteAll(editor) {
 		.filter((s) => s.type === ELEMENT_SHAPE)
 		.map((s) => {
 			const b = editor.getShapePageBounds(s)
-			return { id: s.id, x: b.x, y: b.y, w: b.w, h: b.h }
+			return { id: s.id, x: b.x, y: b.y, w: b.w, h: b.h, point: isJunction(s.props.elementType) }
 		})
 	const rels = shapes.filter((s) => s.type === RELATION_SHAPE)
 	const input = rels

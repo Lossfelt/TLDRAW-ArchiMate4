@@ -2,7 +2,8 @@
 import { stopEventPropagation } from 'tldraw'
 import { createElement as h } from 'react'
 import { ELEMENT_TYPES, fillFor, defaultLayer } from '../model/elements.js'
-import { addElement, createRelation, relationChoices } from '../actions.js'
+import { JUNCTION_TYPES } from '../model/junction.js'
+import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
 import { menuAtom } from '../state.js'
 
 const MENU = {
@@ -32,7 +33,7 @@ function relationItems(editor, menu) {
 	const source = editor.getShape(menu.sourceId)
 	const target = editor.getShape(menu.targetId)
 	if (!source || !target) return [h('div', { key: 'x', style: TITLE }, 'Elementet finnes ikke lenger')]
-	const choices = relationChoices(source.props.elementType, target.props.elementType)
+	const choices = relationChoicesFor(editor, source, target)
 	const title = h('div', { key: 't', style: TITLE }, `${source.props.elementType} → ${target.props.elementType}`)
 	if (!choices.length) return [title, h('div', { key: 'n', style: TITLE }, 'Ingen gyldige relasjoner')]
 	return [
@@ -49,7 +50,8 @@ function relationItems(editor, menu) {
 function elementItems(editor, menu) {
 	const source = editor.getShape(menu.sourceId)
 	if (!source) return []
-	const choices = Object.entries(ELEMENT_TYPES).filter(([type]) => relationChoices(source.props.elementType, type).length)
+	const all = [...Object.entries(ELEMENT_TYPES), ...Object.entries(JUNCTION_TYPES).map(([t, d]) => [t, { ...d, domain: 'junction' }])]
+	const choices = all.filter(([type]) => newTargetChoices(editor, source, type).length)
 	return [
 		h('div', { key: 't', style: TITLE }, 'Nytt element'),
 		...choices.map(([type, def]) => {

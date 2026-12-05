@@ -4,6 +4,7 @@ import { createElement as h } from 'react'
 const PATHS = {
 	arrowOpen: { d: 'M-10 -5L0 0L-10 5', fill: 'none' },
 	arrowOpenSmall: { d: 'M-7 -4L0 0L-7 4', fill: 'none' },
+	halfArrow: { d: 'M-10 -5L0 0', fill: 'none' },
 	arrowFilled: { d: 'M-10 -5L0 0L-10 5z', fill: 'stroke' },
 	triangleFilled: { d: 'M-12 -6L0 0L-12 6z', fill: 'stroke' },
 	triangleHollow: { d: 'M-14 -7L0 0L-14 7z', fill: '#fff' },

@@ -62,7 +62,9 @@ function tryStraight(job, ports, ends, obstacles) {
 	const nb = ends.get(`${sb}|${b.id}`).length
 	const preferred = nb > na ? [pb[along], pa[along]] : [pa[along], pb[along]]
 	const candidates = [...preferred, (lo + hi) / 2].filter((v) => v >= lo && v <= hi)
+	// Junctions har alle portene midt på siden, så avstandskravet gjelder ikke dem.
 	const freeOnSide = (side, box, key, v) =>
+		box.point ||
 		ends.get(`${side}|${box.id}`).every((e) => {
 			const k = `${e.relId}|${e.terminal}`
 			return k === key || Math.abs(ports.get(k)[along] - v) >= MIN_PORT_GAP
@@ -88,7 +90,7 @@ function distributePorts(ends, byId) {
 		const box = byId.get(key.slice(sep + 1))
 		const along = side === 'n' || side === 's' ? 'x' : 'y'
 		list.sort((p, q) => center(p.other)[along] - center(q.other)[along] || (p.relId < q.relId ? -1 : 1))
-		list.forEach((e, k) => ports.set(`${e.relId}|${e.terminal}`, portOn(box, side, k, list.length)))
+		list.forEach((e, k) => ports.set(`${e.relId}|${e.terminal}`, box.point ? portOn(box, side, 0, 1) : portOn(box, side, k, list.length)))
 	}
 	return ports
 }

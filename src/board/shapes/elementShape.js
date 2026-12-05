@@ -10,7 +10,7 @@ import {
 	createShapePropsMigrationSequence,
 } from 'tldraw'
 import { createElement as h } from 'react'
-import { ELEMENT_TYPES } from '../model/elements.js'
+import { typeDef } from '../model/elements.js'
 import { outlinePath, labelBox } from '../model/outlines.js'
 import { ElementSvg, elementParts } from './elementSvg.js'
 
@@ -26,10 +26,16 @@ function labelStyle(kind, w, h, hasIcon) {
 	const topLeft = b.align === 'top-left'
 	return {
 		position: 'absolute', left: b.left, top: b.top, right: b.right, bottom: b.bottom,
-		display: 'flex', alignItems: 'center', justifyContent: topLeft ? 'flex-start' : 'center',
-		textAlign: topLeft ? 'left' : 'center', fontFamily: FONT.family, fontSize: FONT.size,
+		display: 'flex', alignItems: b.align === 'below' ? 'flex-start' : 'center', justifyContent: topLeft ? 'flex-start' : 'center',
+		textAlign: topLeft ? 'left' : 'center', fontFamily: FONT.family, fontSize: b.align === 'below' ? 11 : FONT.size,
 		fontWeight: topLeft ? 'bold' : 'normal', overflow: 'hidden', lineHeight: 1.2, overflowWrap: 'anywhere',
 	}
+}
+
+// Junctions viser bare navnet når de har et; elementer viser typen som standard.
+function labelText({ elementType, name }) {
+	const def = typeDef(elementType)
+	return name || (def?.outline === 'junction' ? '' : def?.label || elementType)
 }
 
 // Grov tekstbryting for eksport: SVG har ingen automatisk linjebryting.
@@ -69,6 +75,10 @@ export class ArchimateElementUtil extends ShapeUtil {
 		return true
 	}
 
+	isAspectRatioLocked(shape) {
+		return typeDef(shape.props.elementType)?.outline === 'junction'
+	}
+
 	getGeometry(shape) {
 		// Grouping er hul, så elementer inni kan velges og flyttes.
 		const isFilled = shape.props.elementType !== 'Grouping'
@@ -76,28 +86,29 @@ export class ArchimateElementUtil extends ShapeUtil {
 	}
 
 	component(shape) {
-		const { elementType, name, layer, w, h: height } = shape.props
-		const def = ELEMENT_TYPES[elementType]
+		const { elementType, layer, w, h: height } = shape.props
+		const def = typeDef(elementType)
 		const editing = this.editor.getEditingShapeId() === shape.id
 		const kind = def?.outline ?? 'rect'
 		return h(
 			HTMLContainer,
 			{ style: { position: 'relative', width: w, height, overflow: 'visible' }, title: def?.label ?? elementType },
 			h(ElementSvg, { elementType, layer, w, h: height }),
-			h('div', { style: labelStyle(kind, w, height, !!def?.icon) }, editing ? this.nameEditor(shape) : name || def?.label || elementType)
+			h('div', { style: labelStyle(kind, w, height, !!def?.icon) }, editing ? this.nameEditor(shape) : labelText(shape.props))
 		)
 	}
 
 	toSvg(shape) {
-		const { elementType, name, layer, w, h: height } = shape.props
-		const def = ELEMENT_TYPES[elementType]
+		const { elementType, layer, w, h: height } = shape.props
+		const def = typeDef(elementType)
 		const kind = def?.outline ?? 'rect'
 		const b = labelBox(kind, w, height, !!def?.icon)
 		const topLeft = b.align === 'top-left'
-		const lines = wrap(name || def?.label || elementType, w - b.left - b.right)
+		const label = labelText(shape.props)
+		const lines = label ? wrap(label, w - b.left - b.right) : []
 		const lh = FONT.size * 1.2
 		const cx = topLeft ? b.left : b.left + (w - b.left - b.right) / 2
-		const cy = b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
+		const cy = b.align === 'below' ? b.top + lh / 2 : b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
 		const text = h(
 			'text',
 			{ fontFamily: FONT.family, fontSize: FONT.size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
@@ -148,7 +159,7 @@ export class ArchimateElementUtil extends ShapeUtil {
 	}
 
 	getIndicatorPath(shape) {
-		const kind = ELEMENT_TYPES[shape.props.elementType]?.outline ?? 'rect'
+		const kind = typeDef(shape.props.elementType)?.outline ?? 'rect'
 		return new Path2D(outlinePath(kind, shape.props.w, shape.props.h))
 	}
 

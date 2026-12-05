@@ -73,6 +73,8 @@ export function Connector() {
 		menuAtom.set({ kind: 'element', x: to.x, y: to.y, sourceId: source.id, page })
 	}
 
+	// Små shapes (junctions): legg håndtakene litt utenfor, så de ikke dekker hverandre.
+	const pad = rect && Math.min(rect.w, rect.h) < 40 ? HANDLE : 0
 	const handles =
 		rect &&
 		SIDES.map(([key, fx, fy]) =>
@@ -83,7 +85,7 @@ export function Connector() {
 				onPointerMove: onMove,
 				onPointerUp: onUp,
 				style: {
-					position: 'absolute', left: rect.x + rect.w * fx - HANDLE / 2, top: rect.y + rect.h * fy - HANDLE / 2,
+					position: 'absolute', left: rect.x + rect.w * fx - HANDLE / 2 + (fx - 0.5) * 2 * pad, top: rect.y + rect.h * fy - HANDLE / 2 + (fy - 0.5) * 2 * pad,
 					width: HANDLE, height: HANDLE, borderRadius: HANDLE, background: BLUE, opacity: drag ? 0.3 : 0.85,
 					border: '2px solid #fff', boxSizing: 'border-box', cursor: 'crosshair', pointerEvents: 'all', touchAction: 'none',
 				},

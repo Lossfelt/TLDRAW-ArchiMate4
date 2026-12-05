@@ -53,3 +53,14 @@ test('alle 42 elementtyper er med, med omriss og ikon som finnes', async () => {
 		assert.match(outlinePath(def.outline, 160, 70), /^M[\d. ]+.*Z$/, type)
 	}
 })
+
+test('notationFor gir riktige hoder for access-varianter og rettet association', async () => {
+	const { notationFor } = await import('../src/board/model/notation.js')
+	assert.deepEqual([notationFor('Access', { accessType: 'write' }).start, notationFor('Access', { accessType: 'write' }).end], [null, 'arrowOpenSmall'])
+	assert.deepEqual([notationFor('Access', { accessType: 'read' }).start, notationFor('Access', { accessType: 'read' }).end], ['arrowOpenSmall', null])
+	assert.ok(notationFor('Access', { accessType: 'readwrite' }).start && notationFor('Access', { accessType: 'readwrite' }).end)
+	assert.ok(!notationFor('Access', { accessType: 'access' }).start && !notationFor('Access', { accessType: 'access' }).end)
+	assert.equal(notationFor('Influence', { strength: '++' }).label, '++')
+	assert.equal(notationFor('Association', { directed: true }).end, 'halfArrow')
+	assert.equal(notationFor('Association').end, null)
+})

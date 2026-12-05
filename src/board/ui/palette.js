@@ -1,14 +1,15 @@
 // Shape-picker til venstre: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn.
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState, useRef } from 'react'
-import { ELEMENT_TYPES, DOMAINS, defaultLayer } from '../model/elements.js'
+import { ELEMENT_TYPES, DOMAINS, defaultLayer, typeDef } from '../model/elements.js'
+import { JUNCTION_TYPES } from '../model/junction.js'
 import { RELATION_TYPES } from '../model/notation.js'
 import { ElementSvg } from '../shapes/elementSvg.js'
 import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.5.0'
+export const LIB_VERSION = '0.6.0'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
@@ -19,9 +20,18 @@ const HEADER = { color: '#666', margin: '8px 0 4px', fontWeight: 'bold', fontSiz
 const GRID = { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }
 const TILE = { cursor: 'grab', textAlign: 'center', fontSize: 9, lineHeight: 1.1, color: '#333', userSelect: 'none', touchAction: 'none' }
 const MINI = { w: 52, h: 30 }
-const mini = (type, layer, scale = 1) =>
-	h('div', { style: { position: 'relative', width: MINI.w * scale, height: MINI.h * scale, margin: '0 auto 2px' } },
-		h(ElementSvg, { elementType: type, layer, w: MINI.w * scale, h: MINI.h * scale }))
+const JUNCTION_MINI = 16
+function mini(type, layer, scale = 1) {
+	const w = MINI.w * scale
+	const height = MINI.h * scale
+	// Junctions er små sirkler: tegn dem i ekte størrelse, midt i ruten.
+	const j = typeDef(type)?.outline === 'junction'
+	const svg = j
+		? h('div', { style: { position: 'absolute', left: (w - JUNCTION_MINI) / 2, top: (height - JUNCTION_MINI) / 2 } },
+			h(ElementSvg, { elementType: type, layer, w: JUNCTION_MINI, h: JUNCTION_MINI }))
+		: h(ElementSvg, { elementType: type, layer, w, h: height })
+	return h('div', { style: { position: 'relative', width: w, height, margin: '0 auto 2px' } }, svg)
+}
 const MSG_COLOR = { info: '#333', warn: '#8a5a00', error: '#d40000' }
 
 function Tile({ editor, type, def, panelRef }) {
@@ -61,8 +71,9 @@ function Tile({ editor, type, def, panelRef }) {
 
 function ElementPicker({ editor, query, panelRef }) {
 	const q = query.trim().toLowerCase()
-	return DOMAINS.map(([domain, title]) => {
-		const items = Object.entries(ELEMENT_TYPES).filter(([, d]) => d.domain === domain && d.label.toLowerCase().includes(q))
+	const all = [...Object.entries(ELEMENT_TYPES), ...Object.keys(JUNCTION_TYPES).map((t) => [t, typeDef(t)])]
+	return [...DOMAINS, ['junction', 'Junctions']].map(([domain, title]) => {
+		const items = all.filter(([, d]) => d.domain === domain && d.label.toLowerCase().includes(q))
 		if (!items.length) return null
 		return h(
 			'div',

@@ -1,9 +1,10 @@
 // Handlinger som deles av palett, verktøy og koblingshåndtak.
 import { createShapeId, createBindingId } from 'tldraw'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
-import { RELATION_SHAPE, REL_BINDING } from './shapes/relationShape.js'
-import { ELEMENT_TYPES, defaultLayer } from './model/elements.js'
-import { checkRelation, allowedRelations } from './model/validate.js'
+import { RELATION_SHAPE, REL_BINDING, pageGraph } from './shapes/relationShape.js'
+import { typeDef, defaultLayer } from './model/elements.js'
+import { allowedRelations } from './model/validate.js'
+import { isJunction, junctionChoices } from './model/junction.js'
 import TABLE from './model/relationships.js'
 import { say } from './state.js'
 
@@ -11,10 +12,12 @@ export const ELEMENT_SIZE = { w: 160, h: 70 }
 
 /** Oppretter et element sentrert på `center` (sidekoordinater). Returnerer id. */
 const GROUPING_SIZE = { w: 320, h: 200 }
+const JUNCTION_SIZE = { w: 18, h: 18 }
+const sizeFor = (type) => (type === 'Grouping' ? GROUPING_SIZE : isJunction(type) ? JUNCTION_SIZE : ELEMENT_SIZE)
 
 export function addElement(editor, elementType, center, layer = defaultLayer(elementType)) {
 	const id = createShapeId()
-	const size = elementType === 'Grouping' ? GROUPING_SIZE : ELEMENT_SIZE
+	const size = sizeFor(elementType)
 	editor.createShape({
 		id,
 		type: ELEMENT_SHAPE,
@@ -25,7 +28,7 @@ export function addElement(editor, elementType, center, layer = defaultLayer(ele
 	})
 	// Grouping skal ligge bak elementene den omslutter.
 	if (elementType === 'Grouping') editor.sendToBack([id])
-	say(`${ELEMENT_TYPES[elementType]?.label ?? elementType} lagt til. Dobbeltklikk for å gi navn.`)
+	say(`${typeDef(elementType)?.label ?? elementType} lagt til. Dobbeltklikk for å gi navn.`)
 	return id
 }
 
@@ -33,9 +36,10 @@ export function addElement(editor, elementType, center, layer = defaultLayer(ele
 export function createRelation(editor, source, target, relType) {
 	const s = source.props.elementType
 	const t = target.props.elementType
-	const { status } = checkRelation(TABLE, s, relType, t)
-	if (status === 'invalid' || status === 'unknown') {
-		const ok = allowedRelations(TABLE, s, t).map((r) => r.relType)
+	const choices = relationChoicesFor(editor, source, target)
+	const status = choices.find((c) => c.relType === relType)?.status
+	if (!status) {
+		const ok = choices.map((r) => r.relType)
 		say(`Ugyldig: ${s} ${relType} ${t}. Tillatt: ${ok.join(', ') || 'ingen'}`, 'error')
 		return null
 	}
@@ -58,8 +62,27 @@ export function createRelation(editor, source, target, relType) {
 	return id
 }
 
-/** Gyldige relasjoner fra kilde til mål, direkte først. */
+const ORDER = { direct: 0, derived: 1 }
+const byStatus = (list) => list.sort((a, b) => ORDER[a.status] - ORDER[b.status])
+
+/** Gyldige relasjoner fra kilde- til måltype, direkte først (uten junctions). */
 export function relationChoices(sourceType, targetType) {
-	const order = { direct: 0, derived: 1 }
-	return allowedRelations(TABLE, sourceType, targetType).sort((a, b) => order[a.status] - order[b.status])
+	return byStatus(allowedRelations(TABLE, sourceType, targetType))
+}
+
+/** Gyldige relasjoner mellom to shapes; tar hensyn til junctions og det de allerede er koblet til. */
+export function relationChoicesFor(editor, source, target) {
+	const s = source.props.elementType
+	const t = target.props.elementType
+	if (!isJunction(s) && !isJunction(t)) return relationChoices(s, t)
+	const { nodes, rels } = pageGraph(editor)
+	return byStatus(junctionChoices(TABLE, nodes, rels, source.id, target.id))
+}
+
+/** Gyldige relasjoner fra source til et nytt element av typen `type`. */
+export function newTargetChoices(editor, source, type) {
+	if (!isJunction(source.props.elementType) && !isJunction(type)) return relationChoices(source.props.elementType, type)
+	const { nodes, rels } = pageGraph(editor)
+	nodes.set('__new', type)
+	return junctionChoices(TABLE, nodes, rels, source.id, '__new')
 }

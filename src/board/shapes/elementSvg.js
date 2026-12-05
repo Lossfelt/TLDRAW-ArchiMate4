@@ -1,7 +1,7 @@
 // Tegner et element (omriss, indre linjer og ikon) som SVG. Deles av shapen,
 // eksporten og forhåndsvisningene i paletten.
 import { createElement as h } from 'react'
-import { ELEMENT_TYPES, fillFor } from '../model/elements.js'
+import { typeDef, fillFor } from '../model/elements.js'
 import { outlinePath, innerPath } from '../model/outlines.js'
 import { iconParts } from './icons.js'
 
@@ -9,7 +9,7 @@ const STROKE = { stroke: '#000', strokeWidth: 1, vectorEffect: 'non-scaling-stro
 
 /** SVG-delene for et element på w x h, uten ytre <svg>. */
 export function elementParts(elementType, layer, w, h_) {
-	const def = ELEMENT_TYPES[elementType]
+	const def = typeDef(elementType)
 	const kind = def?.outline ?? 'rect'
 	const dash = kind === 'grouping' ? { strokeDasharray: '6 3' } : {}
 	const inner = innerPath(kind, w, h_)

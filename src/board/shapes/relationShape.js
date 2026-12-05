@@ -11,8 +11,9 @@ import {
 	createShapePropsMigrationSequence,
 } from 'tldraw'
 import { createElement as h } from 'react'
-import { NOTATION } from '../model/notation.js'
+import { notationFor } from '../model/notation.js'
 import { checkRelation } from '../model/validate.js'
+import { isJunction, junctionStatus } from '../model/junction.js'
 import { findJumps, pathWithJumps, angle } from '../model/route.js'
 import TABLE from '../model/relationships.js'
 import { head } from './heads.js'
@@ -22,7 +23,7 @@ export const REL_BINDING = 'archimate-rel'
 const INVALID = '#d40000'
 const JUMP_RADIUS = 5
 
-const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2 })
+const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3 })
 const POINT = T.object({ x: T.number, y: T.number })
 
 /** Kilde- og mål-shape for en relasjon, eller null. */
@@ -36,10 +37,37 @@ export function endpoints(editor, rel) {
 	return source && target ? { source, target } : null
 }
 
-export function relationStatus(editor, rel) {
+/** Alle relasjoner på siden som graf, til junction-sjekken. */
+export function pageGraph(editor) {
+	const nodes = new Map()
+	const rels = []
+	for (const s of editor.getCurrentPageShapes()) {
+		if (s.type !== RELATION_SHAPE) {
+			if (s.props?.elementType) nodes.set(s.id, s.props.elementType)
+			continue
+		}
+		const ends = endpoints(editor, s)
+		if (ends) rels.push({ id: s.id, source: ends.source.id, target: ends.target.id, relType: s.props.relType })
+	}
+	return { nodes, rels }
+}
+
+/** {status, reason} for relasjonen, også når den går via en junction. */
+export function relationCheck(editor, rel) {
 	const ends = endpoints(editor, rel)
-	if (!ends) return 'unknown'
-	return checkRelation(TABLE, ends.source.props.elementType, rel.props.relType, ends.target.props.elementType).status
+	if (!ends) return { status: 'unknown', reason: '' }
+	const s = ends.source.props.elementType
+	const t = ends.target.props.elementType
+	if (isJunction(s) || isJunction(t)) {
+		const { nodes, rels } = pageGraph(editor)
+		return junctionStatus(TABLE, nodes, rels).get(rel.id) ?? { status: 'unknown', reason: '' }
+	}
+	const { status } = checkRelation(TABLE, s, rel.props.relType, t)
+	return { status, reason: status === 'invalid' ? `Ugyldig ${rel.props.relType}` : '' }
+}
+
+export function relationStatus(editor, rel) {
+	return relationCheck(editor, rel).status
 }
 
 export const toPage = (shape) => shape.props.points.map((p) => ({ x: p.x + shape.x, y: p.y + shape.y }))
@@ -52,6 +80,10 @@ export class ArchimateRelationUtil extends ShapeUtil {
 		points: T.arrayOf(POINT),
 		// Manuelle knekkpunkter i sidekoordinater. Tom liste = automatisk ruting.
 		waypoints: T.arrayOf(POINT),
+		// Varianter, se model/notation.js.
+		accessType: T.literalEnum('write', 'read', 'readwrite', 'access'),
+		strength: T.string,
+		directed: T.boolean,
 	}
 	static migrations = createShapePropsMigrationSequence({
 		sequence: [
@@ -80,11 +112,27 @@ export class ArchimateRelationUtil extends ShapeUtil {
 					delete props.waypoints
 				},
 			},
+			{
+				id: versions.AddVariants,
+				up(props) {
+					props.accessType = 'write'
+					props.strength = ''
+					props.directed = false
+				},
+				down(props) {
+					delete props.accessType
+					delete props.strength
+					delete props.directed
+				},
+			},
 		],
 	})
 
 	getDefaultProps() {
-		return { relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [] }
+		return {
+			relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [],
+			accessType: 'write', strength: '', directed: false,
+		}
 	}
 
 	canResize() {
@@ -121,9 +169,10 @@ export class ArchimateRelationUtil extends ShapeUtil {
 	}
 
 	drawing(shape) {
-		const { points, relType } = shape.props
-		const n = NOTATION[relType] ?? NOTATION.Association
-		const invalid = relationStatus(this.editor, shape) === 'invalid'
+		const { points } = shape.props
+		const n = notationFor(shape.props.relType, shape.props)
+		const check = relationCheck(this.editor, shape)
+		const invalid = check.status === 'invalid'
 		const color = invalid ? INVALID : '#000'
 		const first = angle(points[0], points[1])
 		const last = angle(points.at(-2), points.at(-1))
@@ -135,7 +184,8 @@ export class ArchimateRelationUtil extends ShapeUtil {
 			h('path', { d: pathWithJumps(points, this.jumps(shape), JUMP_RADIUS), fill: 'none', stroke: color, strokeWidth: invalid ? 2 : 1.2, strokeDasharray: n.dash ?? undefined }),
 			n.start && h('g', { transform: `translate(${points[0].x} ${points[0].y}) rotate(${first + 180})` }, head(n.start, color)),
 			n.end && h('g', { transform: `translate(${end.x} ${end.y}) rotate(${last})` }, head(n.end, color)),
-			invalid && h('text', { x: mid.x + 6, y: mid.y - 6, fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, `Ugyldig ${relType}`)
+			n.label && h('text', { x: mid.x + 6, y: mid.y - 6, fill: color, fontSize: 13, fontWeight: 'bold', fontFamily: 'Arial' }, n.label),
+			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y + (n.label ? 12 : -6), fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason)
 		)
 	}
 
