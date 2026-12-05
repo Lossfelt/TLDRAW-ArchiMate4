@@ -3,13 +3,14 @@ import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState, useRef } from 'react'
 import { ELEMENT_TYPES, DOMAINS, defaultLayer, typeDef } from '../model/elements.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
+import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { RELATION_TYPES } from '../model/notation.js'
 import { ElementSvg } from '../shapes/elementSvg.js'
 import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.6.1'
+export const LIB_VERSION = '0.6.2'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
@@ -54,7 +55,7 @@ function Tile({ editor, type, def, panelRef }) {
 		'div',
 		{
 			style: TILE,
-			title: def.label,
+			title: tooltip(def.label, ELEMENT_INFO[type]),
 			onPointerDown: (e) => {
 				stopEventPropagation(e)
 				try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
@@ -96,6 +97,7 @@ function RelationButtons({ editor }) {
 				'button',
 				{
 					key: t,
+					title: tooltip(t, RELATION_INFO[t]),
 					style: { fontSize: 10, padding: '3px 4px', border: '1px solid #aaa', borderRadius: 4, cursor: 'pointer', background: active ? '#cfe3ff' : '#fff', fontWeight: active ? 'bold' : 'normal' },
 					onClick: () => {
 						relTypeAtom.set(t)
@@ -116,7 +118,7 @@ export function Palette() {
 	const panelRef = useRef(null)
 	return h(
 		'div',
-		{ ref: panelRef, style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
+		{ ref: panelRef, 'data-archimate-palette': '', style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
 		h('div', { style: { fontWeight: 'bold', marginBottom: 6 } }, `ArchiMate 4 (v${LIB_VERSION})`),
 		h('input', {
 			value: query,

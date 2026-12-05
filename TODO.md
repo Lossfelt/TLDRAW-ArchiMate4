@@ -19,7 +19,6 @@
 
 Kjente svakheter:
 - Paletten ligger over canvas og kan dekke elementer (zoomToFit tar ikke hensyn til den)
-- Alle elementer er rektangler (atferd skal ha avrundede hjørner osv.)
 - Manuelle knekkpunkter ligger fast i sidekoordinater og følger ikke med når elementene flyttes (som i draw.io). Ruten tilpasser bare endene
 - Hele siden rutes på nytt etter hver operasjon. Det kan bli tregt på store diagrammer (ikke målt)
 
@@ -35,6 +34,7 @@ Kjente svakheter:
 - [x] Rett linje når sidene vender mot hverandre og overlapper, også når fordelingen ellers ville gitt en liten knekk. Midtsegmenter legges midt mellom endene (v0.4.1)
 - [x] Segmenter snapper til linjen til andre segmenter innenfor 8 skjermpiksler, så knekker kan fjernes (v0.4.1)
 - [x] Flytte segmenter på valgt relasjon (manuelle knekkpunkter) og «Auto-rute» for å tilbakestille (v0.4.0)
+- [x] Tooltips med kort beskrivelse for alle elementer, junctions og relasjoner i paletten, koblingsmenyen og relasjonspanelet (v0.6.2). Elementtekstene er hentet fra draw.io-forken
 - [ ] Valg mellom rett og ortogonal linje per relasjon (propen `route` finnes, men mangler UI)
 - [ ] Nesting med semantisk tolkning
 

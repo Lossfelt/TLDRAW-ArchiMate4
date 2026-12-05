@@ -64,3 +64,10 @@ test('notationFor gir riktige hoder for access-varianter og rettet association',
 	assert.equal(notationFor('Association', { directed: true }).end, 'halfArrow')
 	assert.equal(notationFor('Association').end, null)
 })
+
+test('alle elementtyper, junctions og relasjonstyper har beskrivelse', async () => {
+	const { ELEMENT_INFO, RELATION_INFO } = await import('../src/board/model/descriptions.js')
+	const { JUNCTION_TYPES } = await import('../src/board/model/junction.js')
+	for (const t of [...Object.keys(ELEMENT_TYPES), ...Object.keys(JUNCTION_TYPES)]) assert.ok(ELEMENT_INFO[t]?.length > 20, t)
+	for (const t of RELATION_TYPES) assert.ok(RELATION_INFO[t]?.length > 20, t)
+})

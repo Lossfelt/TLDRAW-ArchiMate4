@@ -5,9 +5,11 @@ import { createElement as h } from 'react'
 import { RELATION_SHAPE, relationCheck, endpoints } from '../shapes/relationShape.js'
 import { relationChoicesFor, changeRelation } from '../actions.js'
 import { ACCESS_TYPES, ACCESS_LABEL, INFLUENCE_STRENGTHS } from '../model/notation.js'
+import { RELATION_INFO, tooltip } from '../model/descriptions.js'
 
 const PANEL = {
-	position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center',
+	// Under vinduets dra-område i tldraw Desktop (40 px), som ellers fanger klikkene.
+	position: 'absolute', top: 48, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center',
 	flexDirection: 'column', gap: 4, background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: '5px 10px', fontFamily: 'Arial, sans-serif',
 	fontSize: 12, pointerEvents: 'all', boxShadow: '0 1px 4px rgba(0,0,0,.15)', maxWidth: 'calc(100% - 480px)',
 }
@@ -60,14 +62,14 @@ function typeControls(editor, rel) {
 	const rows = [
 		h('div', { key: 'f', style: ROW },
 			h('span', { style: LABEL }, `${name(source)} → ${name(target)}:`),
-			...fwd.map((c) => button(c.relType, c.relType, c.relType === rel.props.relType, () => changeRelation(editor, rel, c.relType), `${c.relType}${hint(c)}`))
+			...fwd.map((c) => button(c.relType, c.relType, c.relType === rel.props.relType, () => changeRelation(editor, rel, c.relType), tooltip(c.relType + hint(c), RELATION_INFO[c.relType])))
 		),
 	]
 	if (back.length) {
 		rows.push(
 			h('div', { key: 'b', style: ROW },
 				h('span', { style: LABEL }, `Snu: ${name(target)} → ${name(source)}:`),
-				...back.map((c) => button('b' + c.relType, c.relType, false, () => changeRelation(editor, rel, c.relType, true), `Snu og bruk ${c.relType}${hint(c)}`))
+				...back.map((c) => button('b' + c.relType, c.relType, false, () => changeRelation(editor, rel, c.relType, true), tooltip(`Snu og bruk ${c.relType}${hint(c)}`, RELATION_INFO[c.relType])))
 			)
 		)
 	}
@@ -93,7 +95,7 @@ export function RelationPanel() {
 		'div',
 		{ style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
 		h('div', { style: ROW },
-			h('b', null, rel.props.relType),
+			h('b', { title: tooltip(rel.props.relType, RELATION_INFO[rel.props.relType]) }, rel.props.relType),
 			h('span', { style: { color }, title: check.reason }, label),
 			check.reason && h('span', { style: { color, fontSize: 11 } }, check.reason),
 			...variantControls(editor, rel)

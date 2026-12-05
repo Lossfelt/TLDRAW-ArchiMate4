@@ -3,11 +3,12 @@ import { stopEventPropagation } from 'tldraw'
 import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
 import { ELEMENT_TYPES, fillFor, defaultLayer } from '../model/elements.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
+import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
 import { menuAtom } from '../state.js'
 
 const MENU = {
-	position: 'absolute', minWidth: 180, maxHeight: 'min(420px, calc(100% - 16px))', overflowY: 'auto', background: '#fff', border: '1px solid #bbb',
+	position: 'absolute', minWidth: 180, maxHeight: 'min(420px, calc(100% - 140px))', overflowY: 'auto', background: '#fff', border: '1px solid #bbb',
 	borderRadius: 6, boxShadow: '0 2px 8px rgba(0,0,0,.2)', padding: 4, fontFamily: 'Arial, sans-serif', fontSize: 12,
 	pointerEvents: 'all',
 }
@@ -15,11 +16,12 @@ const ITEM = { display: 'flex', justifyContent: 'space-between', gap: 8, padding
 const TITLE = { padding: '4px 8px', color: '#666', fontSize: 11 }
 const MARGIN = 8
 
-function item(key, label, hint, onClick, swatch) {
+function item(key, label, hint, onClick, swatch, title) {
 	return h(
 		'div',
 		{
 			key,
+			title,
 			style: ITEM,
 			onClick,
 			onMouseEnter: (e) => (e.currentTarget.style.background = '#eef4ff'),
@@ -45,7 +47,7 @@ function relationItems(editor, menu) {
 					item(key + c.relType, c.relType, c.status === 'derived' ? 'utledet' : '', () => {
 						createRelation(editor, from, to, c.relType)
 						menuAtom.set(null)
-					})
+					}, null, tooltip(c.relType, RELATION_INFO[c.relType]))
 				)
 				: [h('div', { key: key + 'n', style: TITLE }, 'Ingen gyldige relasjoner')]),
 		]
@@ -66,9 +68,19 @@ function elementItems(editor, menu) {
 			return item(type, def.label, '', () => {
 				const id = addElement(editor, type, menu.page, layer)
 				menuAtom.set({ kind: 'relation', x: menu.x, y: menu.y, sourceId: source.id, targetId: id })
-			}, fillFor(type, layer))
+			}, fillFor(type, layer), tooltip(def.label, ELEMENT_INFO[type]))
 		}),
 	]
+}
+
+// Området menyen kan bruke: canvas minus paletten til venstre og verktøylinjen i bunnen.
+function freeArea(box) {
+	const area = { left: MARGIN, top: MARGIN, right: box.width - MARGIN, bottom: box.height - MARGIN }
+	const palette = document.querySelector('[data-archimate-palette]')?.getBoundingClientRect()
+	if (palette?.width) area.left = Math.max(area.left, palette.right - box.left + MARGIN)
+	const toolbar = document.querySelector('.tlui-main-toolbar__inner')?.getBoundingClientRect()
+	if (toolbar?.height) area.bottom = Math.min(area.bottom, toolbar.top - box.top - MARGIN)
+	return area
 }
 
 export function ConnectMenu({ editor, menu }) {
@@ -84,10 +96,11 @@ export function ConnectMenu({ editor, menu }) {
 		const el = ref.current
 		const box = el?.parentElement?.getBoundingClientRect()
 		if (!el || !box) return
+		const area = freeArea(box)
 		const w = el.offsetWidth
 		const hgt = el.offsetHeight
-		const left = menu.x + 4 + w > box.width - MARGIN ? Math.max(MARGIN, menu.x - 4 - w) : menu.x + 4
-		const top = Math.max(MARGIN, Math.min(menu.y + 4, box.height - MARGIN - hgt))
+		const left = menu.x + 4 + w > area.right ? Math.max(area.left, menu.x - 4 - w) : Math.max(area.left, menu.x + 4)
+		const top = Math.max(area.top, Math.min(menu.y + 4, area.bottom - hgt))
 		if (left !== pos.left || top !== pos.top) setPos({ left, top })
 	}, [menu, items.length])
 	return h(
