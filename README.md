@@ -10,10 +10,23 @@ Status: fase 1 er ferdig, og fase 2 er i gang (v0.8.1). Se [TODO.md](TODO.md).
 
 Krever at tldraw Desktop kjører, og Node 22 eller nyere.
 
+### Gjør et lerret til ArchiMate-diagram
+
+Lag snarveien én gang:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1   # valgfritt: -Hotkey 'Ctrl+Alt+M'
+```
+
+Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en eldre versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Snarveien kjører `npm run archimate`, som også kan kjøres direkte.
+
+### Kommandoer
+
 ```bash
 npm test                                         # enhetstester for modell og validering
 npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt board med biblioteket
 npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
+npm run archimate                                # det samme som snarveien: lerretet du sist var i
 npm run lint -- examples/alle-elementer.tldraw   # lint av en lagret fil (trenger ikke appen)
 npm run export-exchange -- examples/alle-elementer.tldraw [ut.xml]   # Open Group Exchange Format
 npm run import-exchange -- modell.xml [--name navn] [--dir mappe] [--dry-run]   # nytt board fra XML

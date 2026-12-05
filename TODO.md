@@ -44,6 +44,10 @@ Kjente svakheter:
 - [ ] Konverter for `.drawio` til og fra `.tldraw`
 - [ ] Auto-layout med ELK (utsatt 2026-12-05: elkjs gjør hver .tldraw-fil 1,5 til 2 MB større, og nytten er usikker. Alternativ: bare i CLI)
 
+## Brukervennlighet
+- [x] Gjøre et åpent lerret til ArchiMate-diagram med én handling: snarvei i Start-menyen med hurtigtast Ctrl+Alt+A (`scripts/windows/install-shortcut.ps1`). Installerer eller oppdaterer biblioteket i lerretet du sist var i. tldraw Desktop har ingen utvidelser på appnivå, så knappen må ligge utenfor appen
+- [ ] **Bruker:** prøv hurtigtasten i det daglige
+
 ## Fase 4: Skills
 - [ ] Skill `archimate4-tldraw` (mapping og oppskrifter via tldraw-serveren)
 - [ ] Utvid `tldraw-offline` med en lint- og layout-arbeidsflyt for ArchiMate

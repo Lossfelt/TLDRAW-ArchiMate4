@@ -8,6 +8,7 @@
     "test": "node --test",
     "build:data": "node scripts/build-data.mjs",
     "install-board": "node scripts/install-board.mjs",
+    "archimate": "node scripts/archimate.mjs",
     "lint": "node scripts/lint.mjs",
     "export-exchange": "node scripts/export-exchange.mjs",
     "import-exchange": "node scripts/import-exchange.mjs"
