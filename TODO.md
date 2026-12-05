@@ -42,7 +42,7 @@ Kjente svakheter:
 - [x] Lint-script (CLI) mot `.tldraw` og `.tldr`: `npm run lint -- <fil>`. Sjekker relasjoner (B.5), junction-kjeder, nesting, ukjente typer, navn, duplikater og løse bindinger. Exit-kode 1 ved feil
 - [x] Eksport og import av Open Group Exchange Format 3.1 (siste publiserte versjon, ingen v4-utgave finnes): `npm run export-exchange -- <fil>` og `npm run import-exchange -- <modell.xml>`. Eksporten valideres mot XSD 3.1. v3-typer gjøres om etter E.4 ved import. v4-type og lag som 3.1 ikke kan uttrykke, lagres som egenskaper, så rundtur er tapsfri
 - [ ] Konverter for `.drawio` til og fra `.tldraw`
-- [ ] Auto-layout med ELK
+- [ ] Auto-layout med ELK (utsatt 2026-12-05: elkjs gjør hver .tldraw-fil 1,5 til 2 MB større, og nytten er usikker. Alternativ: bare i CLI)
 
 ## Fase 4: Skills
 - [ ] Skill `archimate4-tldraw` (mapping og oppskrifter via tldraw-serveren)
