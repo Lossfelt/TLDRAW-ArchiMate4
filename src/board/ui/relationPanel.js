@@ -2,14 +2,17 @@
 // (access-retning, influence-styrke, rettet association).
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h } from 'react'
-import { RELATION_SHAPE, relationCheck } from '../shapes/relationShape.js'
+import { RELATION_SHAPE, relationCheck, endpoints } from '../shapes/relationShape.js'
+import { relationChoicesFor, changeRelation } from '../actions.js'
 import { ACCESS_TYPES, ACCESS_LABEL, INFLUENCE_STRENGTHS } from '../model/notation.js'
 
 const PANEL = {
 	position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center',
-	gap: 6, background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: '5px 10px', fontFamily: 'Arial, sans-serif',
-	fontSize: 12, pointerEvents: 'all', boxShadow: '0 1px 4px rgba(0,0,0,.15)', whiteSpace: 'nowrap',
+	flexDirection: 'column', gap: 4, background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: '5px 10px', fontFamily: 'Arial, sans-serif',
+	fontSize: 12, pointerEvents: 'all', boxShadow: '0 1px 4px rgba(0,0,0,.15)', maxWidth: 'calc(100% - 480px)',
 }
+const ROW = { display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }
+const LABEL = { color: '#666', fontSize: 11, marginRight: 2 }
 const STATUS = { direct: ['direkte', '#2a7a2a'], derived: ['utledet', '#8a5a00'], invalid: ['ugyldig', '#d40000'], unknown: ['ukjent', '#666'] }
 
 function button(key, label, active, onClick, title) {
@@ -45,6 +48,32 @@ function variantControls(editor, rel) {
 	return []
 }
 
+/** Knapper for alle gyldige typer, i relasjonens retning og motsatt. */
+function typeControls(editor, rel) {
+	const ends = endpoints(editor, rel)
+	if (!ends) return []
+	const { source, target } = ends
+	const fwd = relationChoicesFor(editor, source, target, rel.id)
+	const back = relationChoicesFor(editor, target, source, rel.id)
+	const name = (s) => s.props.name || s.props.elementType
+	const hint = (c) => (c.status === 'derived' ? ' (utledet)' : '')
+	const rows = [
+		h('div', { key: 'f', style: ROW },
+			h('span', { style: LABEL }, `${name(source)} → ${name(target)}:`),
+			...fwd.map((c) => button(c.relType, c.relType, c.relType === rel.props.relType, () => changeRelation(editor, rel, c.relType), `${c.relType}${hint(c)}`))
+		),
+	]
+	if (back.length) {
+		rows.push(
+			h('div', { key: 'b', style: ROW },
+				h('span', { style: LABEL }, `Snu: ${name(target)} → ${name(source)}:`),
+				...back.map((c) => button('b' + c.relType, c.relType, false, () => changeRelation(editor, rel, c.relType, true), `Snu og bruk ${c.relType}${hint(c)}`))
+			)
+		)
+	}
+	return rows
+}
+
 export function RelationPanel() {
 	const editor = useEditor()
 	const rel = useValue(
@@ -56,13 +85,19 @@ export function RelationPanel() {
 		[editor]
 	)
 	const check = useValue('archimate.panelCheck', () => (rel ? relationCheck(editor, rel) : null), [editor, rel])
+	// Bindingene kan endres (snuing) uten at shapen endres: les dem reaktivt.
+	useValue('archimate.panelBindings', () => rel && editor.getBindingsFromShape(rel.id, 'archimate-rel').map((b) => b.props.terminal + b.toId).join(), [editor, rel])
 	if (!rel) return null
 	const [label, color] = STATUS[check.status] ?? STATUS.unknown
 	return h(
 		'div',
 		{ style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
-		h('b', null, rel.props.relType),
-		h('span', { style: { color }, title: check.reason }, label),
-		...variantControls(editor, rel)
+		h('div', { style: ROW },
+			h('b', null, rel.props.relType),
+			h('span', { style: { color }, title: check.reason }, label),
+			check.reason && h('span', { style: { color, fontSize: 11 } }, check.reason),
+			...variantControls(editor, rel)
+		),
+		...typeControls(editor, rel)
 	)
 }

@@ -29,7 +29,7 @@ Kjente svakheter:
 - [x] Ortogonal ruting (Z-form, rett linje ved overlapp) med hopp der linjene krysser (v0.3.0)
 - [x] Alle 42 ArchiMate 4-elementer med riktige former (avrundet for atferd, skrå hjørner for motivasjon, sky, ellipse, objekt, produkt, leveranse, grouping) og ikoner, også i eksport (v0.5.0). Galleri: `examples/alle-elementer.tldraw`
 - [x] Alle relasjoner, inkludert access-varianter (write, read, read/write, uspesifisert), influence-styrke, rettet association og And/Or-junction med validering av kjeden (Table B-1, §5.5). Varianter velges i panelet øverst når en relasjon er markert (v0.6.0). Demo: siden «Relasjoner og junctions» i `examples/alle-elementer.tldraw`
-- [ ] Bytte type på en eksisterende relasjon (meny med gyldige typer)
+- [x] Bytte type og snu retning på en eksisterende relasjon fra panelet (gyldige typer i begge retninger). Koblingsmenyen viser også gyldige relasjoner fra mål til kilde, og holdes innenfor skjermen (v0.6.1)
 - [x] Ruting rundt elementer (A* på ortogonalt rutenett) og fordeling av relasjoner langs samme side (v0.4.0)
 - [x] Ruter som ville delt kanal, får hver sin fil (straff for overlapp, med toleranse for nesten like linjer)
 - [x] Rett linje når sidene vender mot hverandre og overlapper, også når fordelingen ellers ville gitt en liten knekk. Midtsegmenter legges midt mellom endene (v0.4.1)

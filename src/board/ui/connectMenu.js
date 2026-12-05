@@ -1,18 +1,19 @@
 // Menyer etter koblingsdragning: gyldige relasjoner, eller elementtype for nytt mål.
 import { stopEventPropagation } from 'tldraw'
-import { createElement as h } from 'react'
+import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
 import { ELEMENT_TYPES, fillFor, defaultLayer } from '../model/elements.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
 import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
 import { menuAtom } from '../state.js'
 
 const MENU = {
-	position: 'absolute', minWidth: 180, maxHeight: 320, overflowY: 'auto', background: '#fff', border: '1px solid #bbb',
+	position: 'absolute', minWidth: 180, maxHeight: 'min(420px, calc(100% - 16px))', overflowY: 'auto', background: '#fff', border: '1px solid #bbb',
 	borderRadius: 6, boxShadow: '0 2px 8px rgba(0,0,0,.2)', padding: 4, fontFamily: 'Arial, sans-serif', fontSize: 12,
 	pointerEvents: 'all',
 }
 const ITEM = { display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 8px', cursor: 'pointer', borderRadius: 4 }
 const TITLE = { padding: '4px 8px', color: '#666', fontSize: 11 }
+const MARGIN = 8
 
 function item(key, label, hint, onClick, swatch) {
 	return h(
@@ -33,18 +34,23 @@ function relationItems(editor, menu) {
 	const source = editor.getShape(menu.sourceId)
 	const target = editor.getShape(menu.targetId)
 	if (!source || !target) return [h('div', { key: 'x', style: TITLE }, 'Elementet finnes ikke lenger')]
-	const choices = relationChoicesFor(editor, source, target)
-	const title = h('div', { key: 't', style: TITLE }, `${source.props.elementType} → ${target.props.elementType}`)
-	if (!choices.length) return [title, h('div', { key: 'n', style: TITLE }, 'Ingen gyldige relasjoner')]
-	return [
-		title,
-		...choices.map((c) =>
-			item(c.relType, c.relType, c.status === 'derived' ? 'utledet' : '', () => {
-				createRelation(editor, source, target, c.relType)
-				menuAtom.set(null)
-			})
-		),
-	]
+	// Vis gyldige relasjoner i begge retninger: dragningen bestemmer bare standardretningen.
+	const name = (s) => s.props.name || s.props.elementType
+	const section = (from, to, key) => {
+		const choices = relationChoicesFor(editor, from, to)
+		return [
+			h('div', { key: key + 't', style: { ...TITLE, fontWeight: 'bold', borderTop: key === 'b' ? '1px solid #eee' : 'none', marginTop: key === 'b' ? 4 : 0 } }, `${name(from)} → ${name(to)}`),
+			...(choices.length
+				? choices.map((c) =>
+					item(key + c.relType, c.relType, c.status === 'derived' ? 'utledet' : '', () => {
+						createRelation(editor, from, to, c.relType)
+						menuAtom.set(null)
+					})
+				)
+				: [h('div', { key: key + 'n', style: TITLE }, 'Ingen gyldige relasjoner')]),
+		]
+	}
+	return [...section(source, target, 'f'), ...section(target, source, 'b')]
 }
 
 function elementItems(editor, menu) {
@@ -71,9 +77,22 @@ export function ConnectMenu({ editor, menu }) {
 		menuAtom.set(null)
 	}
 	const items = menu.kind === 'relation' ? relationItems(editor, menu) : elementItems(editor, menu)
+	// Hold menyen innenfor canvas: flytt den til venstre/opp hvis den ville gått utenfor.
+	const ref = useRef(null)
+	const [pos, setPos] = useState({ left: menu.x + 4, top: menu.y + 4 })
+	useLayoutEffect(() => {
+		const el = ref.current
+		const box = el?.parentElement?.getBoundingClientRect()
+		if (!el || !box) return
+		const w = el.offsetWidth
+		const hgt = el.offsetHeight
+		const left = menu.x + 4 + w > box.width - MARGIN ? Math.max(MARGIN, menu.x - 4 - w) : menu.x + 4
+		const top = Math.max(MARGIN, Math.min(menu.y + 4, box.height - MARGIN - hgt))
+		if (left !== pos.left || top !== pos.top) setPos({ left, top })
+	}, [menu, items.length])
 	return h(
 		'div',
 		{ style: { position: 'absolute', inset: 0, pointerEvents: 'all' }, onPointerDown: close, onContextMenu: close },
-		h('div', { style: { ...MENU, left: menu.x + 4, top: menu.y + 4 }, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation }, ...items)
+		h('div', { ref, style: { ...MENU, ...pos }, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation }, ...items)
 	)
 }

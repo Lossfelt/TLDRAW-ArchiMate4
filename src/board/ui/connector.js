@@ -1,7 +1,7 @@
 // Koblingshåndtak som i draw.io: dra fra et element, slipp på et annet (velg relasjon)
 // eller på tomt canvas (velg nytt element, deretter relasjon).
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
-import { createElement as h, useState } from 'react'
+import { createElement as h, useState, useEffect } from 'react'
 import { ELEMENT_SHAPE } from '../shapes/elementShape.js'
 import { menuAtom } from '../state.js'
 import { ConnectMenu } from './connectMenu.js'
@@ -14,6 +14,7 @@ const SIDES = [
 	['w', 0, 0.5],
 ]
 const BLUE = '#2f80ed'
+const GRACE_MS = 300
 
 function viewportRect(editor, shape) {
 	const b = editor.getShapePageBounds(shape)
@@ -44,14 +45,24 @@ export function Connector() {
 	const target = useHandleTarget(editor)
 	const menu = useValue('archimate.menu', () => menuAtom.get(), [])
 	const [drag, setDrag] = useState(null)
-	const rect = drag?.rect ?? target
+	// Håndtakene skal ikke forsvinne på vei fra shapen til håndtaket: hold dem mens
+	// pekeren er over et håndtak, og en kort stund etter at shapen mister hover.
+	const [held, setHeld] = useState(null)
+	const [sticky, setSticky] = useState(null)
+	const key = target && `${target.id}|${target.x}|${target.y}|${target.w}|${target.h}`
+	useEffect(() => {
+		if (target) return setSticky(target)
+		const t = setTimeout(() => setSticky(null), GRACE_MS)
+		return () => clearTimeout(t)
+	}, [key])
+	const rect = drag?.rect ?? held ?? target ?? sticky
 
 	const toViewport = (e) => editor.pageToViewport(editor.screenToPage({ x: e.clientX, y: e.clientY }))
 	const onDown = (e) => {
 		stopEventPropagation(e)
 		try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
 		const to = toViewport(e)
-		setDrag({ rect: target, to, hover: null })
+		setDrag({ rect, to, hover: null })
 	}
 	const onMove = (e) => {
 		if (!drag) return
@@ -65,6 +76,7 @@ export function Connector() {
 		const to = toViewport(e)
 		const source = drag.rect
 		setDrag(null)
+		setHeld(null)
 		const hit = elementAt(editor, page, source.id)
 		if (hit) return menuAtom.set({ kind: 'relation', x: to.x, y: to.y, sourceId: source.id, targetId: hit.id })
 		const cx = source.x + source.w / 2
@@ -73,8 +85,8 @@ export function Connector() {
 		menuAtom.set({ kind: 'element', x: to.x, y: to.y, sourceId: source.id, page })
 	}
 
-	// Små shapes (junctions): legg håndtakene litt utenfor, så de ikke dekker hverandre.
-	const pad = rect && Math.min(rect.w, rect.h) < 40 ? HANDLE : 0
+	// Små shapes (junctions): legg håndtakene rett utenfor kanten, så de ikke dekker hverandre.
+	const pad = rect && Math.min(rect.w, rect.h) < 40 ? HANDLE / 2 : 0
 	const handles =
 		rect &&
 		SIDES.map(([key, fx, fy]) =>
@@ -84,6 +96,8 @@ export function Connector() {
 				onPointerDown: onDown,
 				onPointerMove: onMove,
 				onPointerUp: onUp,
+				onPointerEnter: () => setHeld(rect),
+				onPointerLeave: () => !drag && setHeld(null),
 				style: {
 					position: 'absolute', left: rect.x + rect.w * fx - HANDLE / 2 + (fx - 0.5) * 2 * pad, top: rect.y + rect.h * fy - HANDLE / 2 + (fy - 0.5) * 2 * pad,
 					width: HANDLE, height: HANDLE, borderRadius: HANDLE, background: BLUE, opacity: drag ? 0.3 : 0.85,

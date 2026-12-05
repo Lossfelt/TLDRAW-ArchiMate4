@@ -9,7 +9,7 @@ import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.6.0'
+export const LIB_VERSION = '0.6.1'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
@@ -27,7 +27,7 @@ function mini(type, layer, scale = 1) {
 	// Junctions er små sirkler: tegn dem i ekte størrelse, midt i ruten.
 	const j = typeDef(type)?.outline === 'junction'
 	const svg = j
-		? h('div', { style: { position: 'absolute', left: (w - JUNCTION_MINI) / 2, top: (height - JUNCTION_MINI) / 2 } },
+		? h('div', { style: { position: 'absolute', left: (w - JUNCTION_MINI) / 2, top: (height - JUNCTION_MINI) / 2, width: JUNCTION_MINI, height: JUNCTION_MINI } },
 			h(ElementSvg, { elementType: type, layer, w: JUNCTION_MINI, h: JUNCTION_MINI }))
 		: h(ElementSvg, { elementType: type, layer, w, h: height })
 	return h('div', { style: { position: 'relative', width: w, height, margin: '0 auto 2px' } }, svg)
@@ -89,7 +89,7 @@ function RelationButtons({ editor }) {
 	const tool = useValue('tool', () => editor.getCurrentToolId(), [editor])
 	return h(
 		'div',
-		{ style: { ...GRID, gap: 3 } },
+		{ style: { ...GRID, gridTemplateColumns: '1fr 1fr', gap: 3 } },
 		...RELATION_TYPES.map((t) => {
 			const active = tool === RELATION_TOOL && relType === t
 			return h(

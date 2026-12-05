@@ -75,6 +75,7 @@ export default function ({ editor, signal, app }) {
 		}),
 		se.registerAfterCreateHandler('binding', (b) => b.type === REL_BINDING && mark()),
 		se.registerAfterDeleteHandler('binding', (b) => b.type === REL_BINDING && mark()),
+		se.registerAfterChangeHandler('binding', (prev, next) => next.type === REL_BINDING && prev.props.terminal !== next.props.terminal && mark()),
 		se.registerOperationCompleteHandler(() => dirty && apply()),
 	]
 	signal.addEventListener('abort', () => offs.forEach((off) => off()))

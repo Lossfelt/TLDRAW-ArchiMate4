@@ -70,13 +70,48 @@ export function relationChoices(sourceType, targetType) {
 	return byStatus(allowedRelations(TABLE, sourceType, targetType))
 }
 
-/** Gyldige relasjoner mellom to shapes; tar hensyn til junctions og det de allerede er koblet til. */
-export function relationChoicesFor(editor, source, target) {
+/**
+ * Gyldige relasjoner mellom to shapes; tar hensyn til junctions og det de allerede er koblet til.
+ * `excludeId`: en relasjon som ikke skal telle med (den som skal endres).
+ */
+export function relationChoicesFor(editor, source, target, excludeId = null) {
 	const s = source.props.elementType
 	const t = target.props.elementType
 	if (!isJunction(s) && !isJunction(t)) return relationChoices(s, t)
 	const { nodes, rels } = pageGraph(editor)
-	return byStatus(junctionChoices(TABLE, nodes, rels, source.id, target.id))
+	return byStatus(junctionChoices(TABLE, nodes, rels.filter((r) => r.id !== excludeId), source.id, target.id))
+}
+
+/**
+ * Endrer type på en relasjon, og snur den hvis `reverse`. Blokkerer ugyldige valg.
+ * Manuelle knekkpunkter beholdes (i motsatt rekkefølge ved snuing).
+ */
+export function changeRelation(editor, rel, relType, reverse = false) {
+	const bindings = editor.getBindingsFromShape(rel, REL_BINDING)
+	const start = bindings.find((b) => b.props.terminal === 'start')
+	const end = bindings.find((b) => b.props.terminal === 'end')
+	if (!start || !end) return false
+	let source = editor.getShape(start.toId)
+	let target = editor.getShape(end.toId)
+	if (reverse) [source, target] = [target, source]
+	if (!relationChoicesFor(editor, source, target, rel.id).some((c) => c.relType === relType)) {
+		say(`Ugyldig: ${source.props.elementType} ${relType} ${target.props.elementType}`, 'error')
+		return false
+	}
+	editor.markHistoryStoppingPoint('archimate-change-relation')
+	editor.run(() => {
+		const props = { relType }
+		if (reverse) props.waypoints = [...rel.props.waypoints].reverse()
+		editor.updateShape({ id: rel.id, type: RELATION_SHAPE, props, meta: { ...rel.meta, relType } })
+		if (reverse) {
+			editor.updateBindings([
+				{ ...start, props: { ...start.props, terminal: 'end' } },
+				{ ...end, props: { ...end.props, terminal: 'start' } },
+			])
+		}
+	})
+	say(`${source.props.elementType} ${relType} ${target.props.elementType}`)
+	return true
 }
 
 /** Gyldige relasjoner fra source til et nytt element av typen `type`. */
