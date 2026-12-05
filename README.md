@@ -14,7 +14,10 @@ Krever at tldraw Desktop kjører, og Node 22 eller nyere.
 npm test                                         # enhetstester for modell og validering
 npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt board med biblioteket
 npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
+npm run lint -- examples/alle-elementer.tldraw   # lint av en lagret fil (trenger ikke appen)
 ```
+
+Lint leser `.tldraw` (zip med SQLite, via `node:sqlite`) og `.tldr` (JSON). Den gir feil for ugyldige relasjoner og junction-kjeder (B.5, §5.5), nesting uten eller med ugyldig relasjon, ukjente typer og løse relasjoner. Advarsler gis for elementer uten navn, duplikater, ufullstendige junctions, gammel nesting og løse bindinger. Med `--verbose` vises også utledede relasjoner, og `--json` gir maskinlesbar utdata. Exit-koden er 1 hvis det finnes feil. Lint leser det som er lagret, så lagre i appen først.
 
 I boardet:
 - Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
@@ -36,7 +39,7 @@ src/board/          board-script som installeres i .tldraw-filer
   ui/               shape-picker, koblingshåndtak og menyer
   actions.js        opprette elementer og relasjoner (deles av UI og verktøy)
 data/               relasjonstabell (B.5), kilde for model/relationships.js
-scripts/            build-data og install-board
+scripts/            build-data, install-board og lint (lib/tldrawFile.mjs leser filene)
 test/               node:test
 spikes/, docs/      fase 0
 ```

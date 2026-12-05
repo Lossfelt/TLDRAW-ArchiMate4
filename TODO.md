@@ -39,7 +39,7 @@ Kjente svakheter:
 - [x] Nesting med semantisk tolkning: slipp et element inni et annet og velg blant gyldige relasjoner fra forelder til barn. Relasjonen lagres i barnets `meta.nesting` og valideres mot B.5. Klikk utenfor menyen eller «Ta ut» fjerner nestingen, og elementer uten gyldig nesting-relasjon får rød markør. Ruter til nestede elementer går gjennom forelderen (v0.8.0). Ved resize ligger barna i ro, og forelderen kan ikke bli mindre enn barna (v0.8.1)
 
 ## Fase 3: Verktøy
-- [ ] Lint-script (CLI) mot `.tldraw`
+- [x] Lint-script (CLI) mot `.tldraw` og `.tldr`: `npm run lint -- <fil>`. Sjekker relasjoner (B.5), junction-kjeder, nesting, ukjente typer, navn, duplikater og løse bindinger. Exit-kode 1 ved feil
 - [ ] Eksport og import av Open Group Exchange Format
 - [ ] Konverter for `.drawio` til og fra `.tldraw`
 - [ ] Auto-layout med ELK
@@ -49,5 +49,6 @@ Kjente svakheter:
 - [ ] Utvid `tldraw-offline` med en lint- og layout-arbeidsflyt for ArchiMate
 
 ## Åpne spørsmål
+- Lint varsler om junctions med færre enn tre relasjoner (eller uten både inn og ut). Det er en egen antakelse om at junctionen da er overflødig, ikke en regel fra §5.5
 - Må andre maskiner godkjenne board-scriptet? (fase 1)
 - Kommersiell SDK-lisens hvis vi senere går over til en egen app
