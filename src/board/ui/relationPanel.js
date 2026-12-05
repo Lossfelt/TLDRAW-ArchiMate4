@@ -50,6 +50,24 @@ function variantControls(editor, rel) {
 	return []
 }
 
+const ROUTES = [
+	['orthogonal', 'Ortogonal', 'Rette vinkler, rutes rundt elementer, med hopp der linjer krysser'],
+	['straight', 'Rett', 'Rett linje mellom elementene (senter mot senter)'],
+]
+
+/** Linjeform. Rett linje har ingen knekkpunkter, så manuelle punkter fjernes ved bytte. */
+function routeControls(editor, rel) {
+	const choose = (route) => {
+		if (route === rel.props.route) return
+		editor.markHistoryStoppingPoint('archimate-route')
+		editor.updateShape({ id: rel.id, type: RELATION_SHAPE, props: { route, waypoints: [] } })
+	}
+	return [
+		h('span', { key: 'sep', style: { ...LABEL, marginLeft: 6 } }, 'Linje:'),
+		...ROUTES.map(([route, label, title]) => button(route, label, rel.props.route === route, () => choose(route), title)),
+	]
+}
+
 /** Knapper for alle gyldige typer, i relasjonens retning og motsatt. */
 function typeControls(editor, rel) {
 	const ends = endpoints(editor, rel)
@@ -98,7 +116,8 @@ export function RelationPanel() {
 			h('b', { title: tooltip(rel.props.relType, RELATION_INFO[rel.props.relType]) }, rel.props.relType),
 			h('span', { style: { color }, title: check.reason }, label),
 			check.reason && h('span', { style: { color, fontSize: 11 } }, check.reason),
-			...variantControls(editor, rel)
+			...variantControls(editor, rel),
+			...routeControls(editor, rel)
 		),
 		...typeControls(editor, rel)
 	)

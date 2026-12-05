@@ -35,7 +35,7 @@ Kjente svakheter:
 - [x] Segmenter snapper til linjen til andre segmenter innenfor 8 skjermpiksler, så knekker kan fjernes (v0.4.1)
 - [x] Flytte segmenter på valgt relasjon (manuelle knekkpunkter) og «Auto-rute» for å tilbakestille (v0.4.0)
 - [x] Tooltips med kort beskrivelse for alle elementer, junctions og relasjoner i paletten, koblingsmenyen og relasjonspanelet (v0.6.2). Elementtekstene er hentet fra draw.io-forken
-- [ ] Valg mellom rett og ortogonal linje per relasjon (propen `route` finnes, men mangler UI)
+- [x] Valg mellom rett og ortogonal linje per relasjon i panelet (v0.7.0). Rette linjer har ikke hopp
 - [ ] Nesting med semantisk tolkning
 
 ## Fase 3: Verktøy
