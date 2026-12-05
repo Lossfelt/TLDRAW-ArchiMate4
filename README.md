@@ -46,6 +46,7 @@ I hvert lerret med biblioteket finnes `globalThis.ArchiMate4`, som `/exec`-snipp
 - Koblingshåndtak (blå prikker) vises på elementet du holder over eller har valgt. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt canvas og velg et nytt element.
 - Relasjonsknappene i paletten: velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
 - Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
+- Rutingpanelet nede til venstre (hold musepekeren over «Ruting: …»): bryter for automatisk ruting i dokumentet, og knapper for å rute auto-relasjonene eller alle relasjonene på nytt. Ctrl+Z angrer knappene. Med automatisk ruting rutes hele siden når du slipper et element, og bare relasjonene til elementet mens du drar. Uten beholder linjene formen, og bare endene følger med.
 - Marker en relasjon for å få håndtak midt på hvert segment. Dra for å flytte segmentet. «Auto-rute» tilbakestiller.
 - Dobbeltklikk på et element for å gi det navn. Eksempel: `examples/fase1-prototype.tldraw`.
 
@@ -54,7 +55,8 @@ I hvert lerret med biblioteket finnes `globalThis.ArchiMate4`, som `/exec`-snipp
 ```
 src/board/          board-script som installeres i .tldraw-filer
   config.js         registrerer shapes, binding, verktøy og UI
-  main.js           ruter alle relasjoner på nytt etter hver operasjon
+  main.js           starter rutingen og lager globalThis.ArchiMate4
+  routing.js        når og hvordan relasjonene rutes (automatisk, under dragning, manuelt)
   model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri, ruting)
   shapes/           ShapeUtil og BindingUtil for elementer og relasjoner
   tools/            relasjonsverktøyet

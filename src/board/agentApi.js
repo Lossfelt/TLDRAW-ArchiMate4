@@ -15,7 +15,9 @@ const fail = (msg) => {
 	throw new Error(`ArchiMate4: ${msg}`)
 }
 
-export function createAgentApi(editor) {
+/** `routing`: kontrolleren fra routing.js, eller null på delte lerreter der vi ikke er vert. */
+export function createAgentApi(editor, routing = null) {
+	const needRouting = () => routing ?? fail('bare verten for et delt lerret kan rute')
 	const shape = (id, kind = ELEMENT_SHAPE) => {
 		const s = editor.getShape(id)
 		if (s?.type !== kind) fail(`${id} er ikke ${kind === ELEMENT_SHAPE ? 'et element' : 'en relasjon'} på dette lerretet`)
@@ -114,6 +116,16 @@ export function createAgentApi(editor) {
 			const rel = shape(relationId, RELATION_SHAPE)
 			if (!changeRelation(editor, rel, relType, reverse)) fail(`kan ikke endre ${rel.props.relType} til ${relType}${reverse ? ' snudd' : ''}`)
 		},
+
+		/** Automatisk ruting i dokumentet: uten argument leses den, med true/false settes den. */
+		autoRoute(on) {
+			if (on === undefined) return needRouting().isAuto()
+			needRouting().setAuto(Boolean(on))
+			return Boolean(on)
+		},
+
+		/** Ruter siden på nytt som én handling som kan angres. `all`: også manuelt justerte relasjoner. */
+		routePage: ({ all = false } = {}) => needRouting().routePage({ all }),
 
 		/** Elementer på gjeldende side: [{id, type, layer, name, parentId}]. */
 		elements: () => editor.getCurrentPageShapes().filter((s) => s.type === ELEMENT_SHAPE).map(describe),

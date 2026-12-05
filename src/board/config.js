@@ -8,6 +8,7 @@ import { Connector } from './ui/connector.js'
 import { SegmentHandles } from './ui/segmentHandles.js'
 import { RelationPanel, NestingPanel } from './ui/relationPanel.js'
 import { NestingWatcher } from './ui/nesting.js'
+import { RoutingPanel } from './ui/routingPanel.js'
 
 export default function ({ config }) {
 	config.shapeUtils.push(ArchimateElementUtil, ArchimateRelationUtil)
@@ -18,7 +19,7 @@ export default function ({ config }) {
 	const Prev = config.components?.InFrontOfTheCanvas
 	config.components = {
 		...config.components,
-		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(SegmentHandles), h(RelationPanel), h(NestingPanel), h(NestingWatcher), h(Connector), h(Palette)),
+		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(SegmentHandles), h(RelationPanel), h(NestingPanel), h(NestingWatcher), h(Connector), h(Palette), h(RoutingPanel)),
 	}
 	return config
 }

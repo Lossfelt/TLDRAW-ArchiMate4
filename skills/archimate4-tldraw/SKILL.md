@@ -40,6 +40,8 @@ Alle metoder virker på gjeldende side. Ugyldige valg kaster `Error` med en meld
 | `elements()` / `relations()` | `[{id, type, layer, name, parentId}]` og `[{id, relType, sourceId, targetId}]` |
 | `find(name)` | Id til første element med navnet, eller `null` |
 | `lint()` | Samme regler som CLI-en: `[{severity, code, message, shapeId, pageId}]` |
+| `autoRoute(on?)` | Leser eller setter automatisk ruting for dokumentet (bryteren i rutingpanelet) |
+| `routePage({all?})` | Ruter siden på nytt som én handling brukeren kan angre. `all: true` fjerner også manuelle knekkpunkter |
 
 Elementtyper (nøklene i B.5): ApplicationComponent ApplicationInterface Artifact Assessment BusinessActor BusinessInterface BusinessObject Capability Collaboration CommunicationNetwork CourseofAction DataObject Deliverable Device DistributionNetwork Driver Equipment Event Facility Function Goal Grouping Location Material Meaning Node Outcome Path Plateau Principle Process Product Requirement Resource Role Service Stakeholder SystemSoftware TechnologyInterface Value ValueStream WorkPackage, pluss AndJunction og OrJunction.
 
@@ -54,10 +56,11 @@ Elementtyper (nøklene i B.5): ApplicationComponent ApplicationInterface Artifac
 1. Velg elementer og relasjoner med `archimate4-semantics`. Si fra om tolkninger du er usikker på.
 2. Planlegg plasseringen før du skriver kode. Det finnes ikke automatisk layout. En vanlig oppstilling er lag ovenfra og ned: motivasjon og strategi, forretning, applikasjon, teknologi, implementering. Bruk omtrent 200 px mellom kolonner og 130 px mellom rader. Legg elementer som skal relateres, nær hverandre, og la det være luft mellom radene til linjene.
 3. Gjør forelderen stor nok fra start når du nester. Den vokser selv om barna ikke får plass, og kan da dekke naboer.
-4. Bygg alt i én snippet, og samle feil i stedet for å stoppe på den første:
+4. Bygg alt i én snippet, og samle feil i stedet for å stoppe på den første. Er automatisk ruting på, rutes hele siden etter hver relasjon. Det blir tregt fra noen titalls relasjoner, så slå den av mens du bygger, rut siden én gang og sett den tilbake slik brukeren hadde den:
 
 ```js
-const A = ArchiMate4, errors = []
+const A = ArchiMate4, errors = [], wasAuto = A.autoRoute()
+A.autoRoute(false)
 const tryDo = (f) => { try { return f() } catch (e) { errors.push(e.message) } }
 const crm = A.add('ApplicationComponent', { x: 0, y: 300, name: 'CRM', w: 400, h: 180 })
 const fn = A.add('Function', { parent: crm, x: 20, y: 50, name: 'Kundeoppfølging', layer: 'application' })
@@ -65,7 +68,8 @@ const svc = A.add('Service', { x: 40, y: 80, name: 'Kundeinfo', layer: 'applicat
 const obj = A.add('DataObject', { x: 520, y: 350, name: 'Kunde' })
 tryDo(() => A.relate(fn, svc, 'Realization'))
 tryDo(() => A.relate(fn, obj, 'Access', { accessType: 'read' }))
-await new Promise((r) => setTimeout(r, 300)) // la rutingen gå
+A.routePage()
+A.autoRoute(wasAuto)
 editor.zoomToFit()
 await helpers.saveDoc()
 return { errors, lint: A.lint().filter((l) => l.severity !== 'info') }
@@ -109,4 +113,4 @@ node "$L/import-exchange.mjs" modell.xml [--name navn] [--dir mappe] [--dry-run]
 - **Element:** `type: 'archimate-element'`, `props: {elementType, layer, name, w, h}` og `meta: {archimateType, elementId, layer, nesting?, properties?, documentation?}`. `meta.nesting = {relType, relationshipId}` er relasjonen fra forelderen (`parentId`) til elementet.
 - **Relasjon:** `type: 'archimate-relation'`, `props: {relType, route, points, waypoints, accessType, strength, directed}` og `meta: {relType, relationshipId}`. `points` er avledet av rutingen, så sett dem aldri selv.
 - **Bindinger:** to stykker av typen `'archimate-rel'` fra relasjonen til elementene, med `props.terminal` lik `'start'` (kilde) eller `'end'` (mål).
-- **Ruting:** bare gjeldende side rutes. Andre sider rutes når de vises, og på delte lerreter er det bare verten som ruter.
+- **Ruting:** med automatisk ruting på rutes hele siden etter hver endring, og under dragning bare relasjonene til det som dras. Med den av beholder linjene formen, og bare endene følger med. Bryteren lagres i dokumentets `meta.archimateAutoRoute`. Bare gjeldende side rutes. Andre sider rutes når de vises, og på delte lerreter er det bare verten som ruter.

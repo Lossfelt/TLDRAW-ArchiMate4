@@ -103,6 +103,29 @@ function distributePorts(ends, byId) {
 }
 
 /**
+ * Billig oppdatering uten søk: ruten beholder formen og bare endene tilpasses elementene.
+ * Brukes når automatisk ruting er av, og under dragning. Indre punkter i gjeldende rute
+ * brukes som midlertidige knekkpunkter; manuelle waypoints går foran.
+ * @param relations [{id, sourceId, targetId, route, waypoints, points}] points i sidekoordinater
+ * @returns {Record<string, Array<{x,y}>>}
+ */
+export function followRoutes(elements, relations) {
+	const byId = new Map(elements.map((e) => [e.id, e]))
+	const out = {}
+	for (const r of relations) {
+		const a = byId.get(r.sourceId)
+		const b = byId.get(r.targetId)
+		if (!a || !b) continue
+		const inner = (r.points ?? []).slice(1, -1)
+		if (r.route === 'straight' || overlaps(a, b)) out[r.id] = straightRoute(a, b)
+		else if (r.waypoints?.length) out[r.id] = routeThrough(a, b, r.waypoints)
+		else if (inner.length) out[r.id] = routeThrough(a, b, inner)
+		else out[r.id] = orthogonalRoute(a, b)
+	}
+	return out
+}
+
+/**
  * @param elements [{id, x, y, w, h, point?, ancestors?}] sidekoordinater; ancestors = id-er til foreldre
  * @param relations [{id, sourceId, targetId, route, waypoints}]
  * @returns {Record<string, Array<{x,y}>>} rute per relasjon, i sidekoordinater
