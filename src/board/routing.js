@@ -8,11 +8,14 @@
 // Automatisk ruting av:
 //   - relasjoner som lages eller kobles om, rutes hver for seg
 //   - relasjonene til elementer som flyttes, beholder formen; bare endene følger med
+// I begge modi: flyttes begge endene like langt (flere elementer dras sammen), flyttes hele
+// ruten med, også manuelle knekkpunkter.
 import { react } from 'tldraw'
 import { planRoutes, followRoutes } from './model/layout.js'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
 import { RELATION_SHAPE, REL_BINDING, endpoints } from './shapes/relationShape.js'
 import { isJunction } from './model/junction.js'
+import { addDelta, rigidShifts, shiftPoints } from './model/rigid.js'
 
 const AUTO_KEY = 'archimateAutoRoute'
 // Bruker et delvis søk lenger tid enn dette under dragning, følger linjene bare med resten av dragningen.
@@ -91,6 +94,7 @@ export function startRouting(editor, signal) {
 	let full = true
 	let applying = false
 	let dragFollow = false // delvis søk ble for tregt i denne dragningen
+	const deltas = new Map() // elementId → forflytning siden forrige apply, eller null (resize o.l.)
 
 	const write = (updates, history = 'ignore') => {
 		if (!updates.length) return
@@ -102,12 +106,31 @@ export function startRouting(editor, signal) {
 		}
 	}
 
+	/** Flytter relasjoner der begge endene er flyttet like langt, og returnerer id-ene. */
+	function moveRigid() {
+		if (!deltas.size) return new Set()
+		// Nestede elementer følger forelderen uten at postene deres endres: gi dem forelderens forflytning.
+		const all = new Map()
+		for (const [id, d] of deltas) if (editor.getShape(id)) for (const sub of editor.getShapeAndDescendantIds([id])) addDelta(all, sub, d)
+		deltas.clear()
+		const rels = inputs(relationsOf(editor, all.keys()))
+		const shifts = rigidShifts(all, rels)
+		const updates = [...shifts].map(([id, d]) => {
+			const r = editor.getShape(id)
+			const wp = r.props.waypoints
+			return { id, type: RELATION_SHAPE, x: r.x + d.dx, y: r.y + d.dy, props: wp.length ? { waypoints: shiftPoints(wp, d) } : {} }
+		})
+		write(updates)
+		return new Set(shifts.keys())
+	}
+
 	const inputs = (ids) => [...ids].map((id) => editor.getShape(id)).filter((r) => r?.type === RELATION_SHAPE).map((r) => relationInput(editor, r)).filter(Boolean)
 
 	function apply() {
 		if (applying) return
 		const auto = isAutoRoute(editor)
 		const dragging = isDragging(editor)
+		const rigid = moveRigid()
 		if (auto && !dragging) {
 			if (!full && !touchedEls.size && !touchedRels.size) return
 			full = false
@@ -122,6 +145,10 @@ export function startRouting(editor, signal) {
 		const fresh = new Set(touchedRels)
 		touchedEls.clear()
 		touchedRels.clear()
+		for (const id of rigid) {
+			moved.delete(id)
+			fresh.delete(id)
+		}
 		const elements = pageElements(editor)
 		let plan = {}
 		if (auto) {
@@ -151,7 +178,11 @@ export function startRouting(editor, signal) {
 		se.registerAfterCreateHandler('shape', (s) => isOurs(s) && (touch(s), (full = true))),
 		se.registerAfterDeleteHandler('shape', (s) => isOurs(s) && !applying && (full = true)),
 		se.registerAfterChangeHandler('shape', (prev, next) => {
-			if (next.type === ELEMENT_SHAPE && boundsChanged(prev, next)) touch(next)
+			if (next.type === ELEMENT_SHAPE && boundsChanged(prev, next)) {
+				touch(next)
+				const translated = prev.parentId === next.parentId && prev.props.w === next.props.w && prev.props.h === next.props.h
+				if (!applying) addDelta(deltas, next.id, translated ? { dx: next.x - prev.x, dy: next.y - prev.y } : null)
+			}
 			if (next.type === RELATION_SHAPE && (prev.props.waypoints !== next.props.waypoints || prev.props.route !== next.props.route)) touch(next)
 		}),
 		se.registerAfterCreateHandler('binding', (b) => b.type === REL_BINDING && !applying && touchedRels.add(b.fromId)),
