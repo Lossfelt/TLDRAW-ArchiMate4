@@ -72,6 +72,22 @@ export function relationStatus(editor, rel) {
 
 export const toPage = (shape) => shape.props.points.map((p) => ({ x: p.x + shape.x, y: p.y + shape.y }))
 
+// Etikett (influence-styrke) ved pilspissen: litt inn på siste segment, over eller til høyre for linjen.
+const LABEL_BACK = 22
+const LABEL_SIDE = 7
+function labelNearEnd(points) {
+	const q = points.at(-1)
+	const p = points.at(-2)
+	const len = Math.hypot(q.x - p.x, q.y - p.y) || 1
+	const back = Math.min(LABEL_BACK, len / 2)
+	const x = q.x - ((q.x - p.x) / len) * back
+	const y = q.y - ((q.y - p.y) / len) * back
+	const horizontal = Math.abs(q.y - p.y) < Math.abs(q.x - p.x)
+	return horizontal
+		? { x, y: y - LABEL_SIDE, textAnchor: 'middle' }
+		: { x: x + LABEL_SIDE, y, textAnchor: 'start', dominantBaseline: 'central' }
+}
+
 export class ArchimateRelationUtil extends ShapeUtil {
 	static type = RELATION_SHAPE
 	static props = {
@@ -184,8 +200,8 @@ export class ArchimateRelationUtil extends ShapeUtil {
 			h('path', { d: pathWithJumps(points, this.jumps(shape), JUMP_RADIUS), fill: 'none', stroke: color, strokeWidth: invalid ? 2 : 1.2, strokeDasharray: n.dash ?? undefined }),
 			n.start && h('g', { transform: `translate(${points[0].x} ${points[0].y}) rotate(${first + 180})` }, head(n.start, color)),
 			n.end && h('g', { transform: `translate(${end.x} ${end.y}) rotate(${last})` }, head(n.end, color)),
-			n.label && h('text', { x: mid.x + 6, y: mid.y - 6, fill: color, fontSize: 13, fontWeight: 'bold', fontFamily: 'Arial' }, n.label),
-			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y + (n.label ? 12 : -6), fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason)
+			n.label && h('text', { ...labelNearEnd(points), fill: color, fontSize: 13, fontWeight: 'bold', fontFamily: 'Arial' }, n.label),
+			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y - 6, fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason)
 		)
 	}
 
