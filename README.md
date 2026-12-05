@@ -12,13 +12,13 @@ Krever at tldraw Desktop kjører, og Node 22 eller nyere.
 
 ### Gjør et lerret til ArchiMate-diagram
 
-Lag snarveien én gang per maskin, etter at repoet er klonet:
+Kjør oppsettet én gang per maskin, etter at repoet er klonet:
 
 ```bash
-npm run shortcut        # eller: powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1 -Hotkey 'Ctrl+Alt+M'
+npm run setup           # eller: powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1 -Hotkey 'Ctrl+Alt+M'
 ```
 
-Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en eldre versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Installasjonen kopierer biblioteket til `%LOCALAPPDATA%\TLDRAW-ArchiMate4`, så repoet kan flyttes eller slettes etterpå. Kjør `npm run shortcut` på nytt etter en ny versjon av biblioteket. Node må være installert. `npm run archimate` gjør det samme fra repoet.
+Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en annen versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Installasjonen kopierer biblioteket til `%LOCALAPPDATA%\TLDRAW-ArchiMate4`, så repoet kan flyttes eller slettes etterpå. Oppsettet installerer også skillen `archimate4-tldraw` for Claude Code og Codex (se under). Kjør `npm run setup` på nytt etter en ny versjon av biblioteket. Node må være installert. `npm run archimate` gjør det samme fra repoet.
 
 ### Kommandoer
 
@@ -36,7 +36,12 @@ Lint leser `.tldraw` (zip med SQLite, via `node:sqlite`) og `.tldr` (JSON). Den 
 
 Exchange Format: det finnes ingen publisert ArchiMate 4-utgave, så eksporten følger 3.1/3.2 (namespace `http://www.opengroup.org/xsd/archimate/3.0/`) og er gyldig mot XSD-en. Hver side blir ett view, og nesting blir en relasjon i modellen og et nestet node. Generiske v4-elementer eksporteres med lagprefiks (Process i applikasjonslaget blir ApplicationProcess, Role blir BusinessRole). Når 3.1-typen ikke er nok til å finne tilbake til v4-typen og laget, lagres de som egenskapene «ArchiMate 4 type» og «ArchiMate 4 layer». Importen gjør v3-typer om etter Appendix E.4 (for eksempel Constraint til Requirement og BusinessInteraction til Process) og skriver en rapport over det som er endret eller hoppet over. Den oppretter et nytt board i tldraw Desktop, så appen må kjøre.
 
-I boardet:
+### For agenter
+
+I hvert lerret med biblioteket finnes `globalThis.ArchiMate4`, som `/exec`-snippets mot tldraw-serveren kan kalle: `add`, `relate`, `nest`, `retype`, `choices`, `elements`, `relations`, `find` og `lint`. Det bruker samme validering som paletten og kaster feil med de gyldige alternativene. Skillen [`skills/archimate4-tldraw`](skills/archimate4-tldraw/SKILL.md) beskriver grensesnittet og arbeidsflyten for å bygge, kontrollere og eksportere diagrammer.
+
+### I boardet
+
 - Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
 - Koblingshåndtak (blå prikker) vises på elementet du holder over eller har valgt. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt canvas og velg et nytt element.
 - Relasjonsknappene i paletten: velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
@@ -55,9 +60,12 @@ src/board/          board-script som installeres i .tldraw-filer
   tools/            relasjonsverktøyet
   ui/               shape-picker, koblingshåndtak og menyer
   actions.js        opprette elementer og relasjoner (deles av UI og verktøy)
+  agentApi.js       globalThis.ArchiMate4 for agenter og /exec
 data/               relasjonstabell (B.5), kilde for model/relationships.js
 scripts/            CLI-er: build-data, install-board, lint, export-exchange, import-exchange
   lib/              lesing av .tldraw/.tldr og kall mot tldraw-serveren
+  windows/          oppsett (npm run setup) og snarveien «ArchiMate i tldraw»
+skills/             skillen archimate4-tldraw (installeres av npm run setup)
 src/convert/        konvertere (ren logikk): Exchange Format og XML
 test/               node:test
 spikes/, docs/      fase 0

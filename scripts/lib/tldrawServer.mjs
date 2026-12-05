@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const BOARD_SRC = join(ROOT, 'src', 'board')
+export const BOARD_SRC = join(ROOT, 'src', 'board')
 
 function server() {
 	const appData = process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming')
@@ -41,7 +41,7 @@ export async function findDoc(query) {
 	return hits[0]
 }
 
-function listFiles(dir) {
+export function listFiles(dir) {
 	return readdirSync(dir).flatMap((name) => {
 		const p = join(dir, name)
 		return statSync(p).isDirectory() ? listFiles(p) : [p]

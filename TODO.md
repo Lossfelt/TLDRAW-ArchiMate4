@@ -49,8 +49,9 @@ Kjente svakheter:
 - [ ] **Bruker:** prøv hurtigtasten i det daglige
 
 ## Fase 4: Skills
-- [ ] Skill `archimate4-tldraw` (mapping og oppskrifter via tldraw-serveren)
-- [ ] Utvid `tldraw-offline` med en lint- og layout-arbeidsflyt for ArchiMate
+- [x] Skill `archimate4-tldraw` (v0.10.0): grensesnittet `globalThis.ArchiMate4` i boardet (add, relate, nest, retype, choices, lint m.m., med samme validering som paletten), arbeidsflyt for å bygge og kontrollere diagrammer, og CLI for lint og Exchange Format. Installeres av `npm run setup`
+- [x] ~~Utvid `tldraw-offline`~~: droppet. Den skillen eies og oppdateres av tldraw-appen, så endringer ville blitt overskrevet. ArchiMate-arbeidsflyten ligger i `archimate4-tldraw`, som viser til `tldraw-offline` for serverbruk
+- [ ] **Bruker:** prøv skillen i en ny sesjon, for eksempel «tegn applikasjonsarkitekturen for X i tldraw»
 
 ## Åpne spørsmål
 - Exchange Format: import og eksport er ikke prøvd mot Archi eller andre verktøy, bare mot XSD 3.1 og egen rundtur. Elementer og relasjoner som bare finnes i modellen (ikke i noe view) importeres ikke. Labels, containere og linjer til linjer hoppes over

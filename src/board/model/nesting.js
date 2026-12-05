@@ -10,14 +10,21 @@ const rank = (relType) => {
 	return i < 0 ? PREFERRED.length : i
 }
 
-/** Relasjonstyper som er gyldige fra forelder til alle barna, direkte før utledet. */
+/**
+ * Relasjonstyper som er gyldige fra forelder til alle barna, direkte før utledet.
+ * Association kommer alltid sist: den sier nesten ingenting om hva nestingen betyr.
+ */
 export function nestingChoices(table, parentType, childTypes) {
 	if (!childTypes.length) return []
 	const per = childTypes.map((t) => new Map(allowedRelations(table, parentType, t).map((r) => [r.relType, r.status])))
 	return [...per[0].keys()]
 		.filter((relType) => per.every((m) => m.has(relType)))
 		.map((relType) => ({ relType, status: per.some((m) => m.get(relType) === 'derived') ? 'derived' : 'direct' }))
-		.sort((a, b) => (a.status === b.status ? rank(a.relType) - rank(b.relType) : a.status === 'direct' ? -1 : 1))
+		.sort((a, b) => {
+			const assoc = (a.relType === 'Association') - (b.relType === 'Association')
+			if (assoc) return assoc
+			return a.status === b.status ? rank(a.relType) - rank(b.relType) : a.status === 'direct' ? -1 : 1
+		})
 }
 
 /**

@@ -4,6 +4,7 @@ import { planRoutes } from './model/layout.js'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
 import { RELATION_SHAPE, REL_BINDING, endpoints } from './shapes/relationShape.js'
 import { isJunction } from './model/junction.js'
+import { createAgentApi } from './agentApi.js'
 
 const same = (u, v) => Math.abs(u - v) < 0.01
 
@@ -58,6 +59,10 @@ function clearStaleNesting(editor, shapes) {
 }
 
 export default function ({ editor, signal, app }) {
+	// Grensesnitt for agenter og /exec (se agentApi.js). Hvert lerret har sitt eget vindu.
+	globalThis.ArchiMate4 = createAgentApi(editor)
+	signal.addEventListener('abort', () => delete globalThis.ArchiMate4)
+
 	// På delte boards ruter bare verten, så klientene ikke skriver om hverandre.
 	if (app?.board && app.board.isHost === false) return
 

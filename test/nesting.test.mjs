@@ -41,3 +41,9 @@ test('fitAroundChildren hindrer at forelderen blir mindre enn barna', async () =
 	// Stor nok fra før: uendret.
 	assert.deepEqual(fitAroundChildren({ x: 0, y: 0, w: 300, h: 300 }, kids), { x: 0, y: 0, w: 300, h: 300 })
 })
+
+test('nestingChoices legger Association sist, også når den er den eneste direkte', () => {
+	const c = nestingChoices(TABLE, 'ApplicationComponent', ['Function'])
+	assert.equal(c[0].relType, 'Assignment')
+	assert.equal(c.at(-1).relType, 'Association')
+})

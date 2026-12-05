@@ -14,7 +14,7 @@ export const ELEMENT_SIZE = { w: 160, h: 70 }
 /** Oppretter et element sentrert på `center` (sidekoordinater). Returnerer id. */
 const GROUPING_SIZE = { w: 320, h: 200 }
 const JUNCTION_SIZE = { w: 18, h: 18 }
-const sizeFor = (type) => (type === 'Grouping' ? GROUPING_SIZE : isJunction(type) ? JUNCTION_SIZE : ELEMENT_SIZE)
+export const sizeFor = (type) => (type === 'Grouping' ? GROUPING_SIZE : isJunction(type) ? JUNCTION_SIZE : ELEMENT_SIZE)
 
 export function addElement(editor, elementType, center, layer = defaultLayer(elementType)) {
 	const id = createShapeId()
