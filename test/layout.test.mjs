@@ -146,3 +146,19 @@ test('Z-rute legger midtsegmentet midt mellom elementene', () => {
 	const expected = middle.orient === 'v' ? 250 : 175
 	assert.ok(Math.abs(c - expected) < 1, JSON.stringify(out.r))
 })
+
+test('relasjon fra nestet element rutes gjennom forelderen, men rundt andre elementer', () => {
+	const parent = box('p', 0, 0, 300, 200)
+	const child = { ...box('c', 20, 60, 100, 50), ancestors: ['p'] }
+	const target = box('t', 500, 300)
+	// Hinderet ligger der en enkel Z-rute (reserveløsningen når A* ikke finner vei) ville gått.
+	const blocker = box('x', 302, 150, 40, 120)
+	const out = planRoutes([parent, child, target, blocker], [{ id: 'r', sourceId: 'c', targetId: 't', route: 'orthogonal', waypoints: [] }])
+	assert.ok(orthogonal(out.r), JSON.stringify(out.r))
+	assert.ok(!crosses(out.r, blocker), JSON.stringify(out.r))
+	// Uten forfedre-unntaket finner A* ingen vei ut og faller tilbake til en enkel Z-rute.
+	// Ruten skal starte på barnets kant.
+	const start = out.r[0]
+	const onEdge = start.x === 120 || start.x === 20 || start.y === 60 || start.y === 110
+	assert.ok(onEdge, JSON.stringify(start))
+})

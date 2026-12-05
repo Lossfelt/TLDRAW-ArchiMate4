@@ -21,7 +21,8 @@ export function rerouteAll(editor) {
 		.filter((s) => s.type === ELEMENT_SHAPE)
 		.map((s) => {
 			const b = editor.getShapePageBounds(s)
-			return { id: s.id, x: b.x, y: b.y, w: b.w, h: b.h, point: isJunction(s.props.elementType) }
+			const ancestors = editor.getShapeAncestors(s).map((p) => p.id)
+			return { id: s.id, x: b.x, y: b.y, w: b.w, h: b.h, point: isJunction(s.props.elementType), ancestors }
 		})
 	const rels = shapes.filter((s) => s.type === RELATION_SHAPE)
 	const input = rels

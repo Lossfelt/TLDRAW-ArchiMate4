@@ -6,7 +6,8 @@ import { typeDef, defaultLayer } from './model/elements.js'
 import { allowedRelations } from './model/validate.js'
 import { isJunction, junctionChoices } from './model/junction.js'
 import TABLE from './model/relationships.js'
-import { say } from './state.js'
+import { say, pendingNestAtom } from './state.js'
+import { nestingChoices } from './model/nesting.js'
 
 export const ELEMENT_SIZE = { w: 160, h: 70 }
 
@@ -120,4 +121,54 @@ export function newTargetChoices(editor, source, type) {
 	const { nodes, rels } = pageGraph(editor)
 	nodes.set('__new', type)
 	return junctionChoices(TABLE, nodes, rels, source.id, '__new')
+}
+
+// --- Nesting ---------------------------------------------------------------
+
+const isNestable = (s) => s?.type === ELEMENT_SHAPE && !isJunction(s.props.elementType)
+
+/** Legger elementer inni `parent` og ber om valg av relasjon når dragningen er ferdig. */
+export function nestInto(editor, parent, children) {
+	const kids = children.filter((c) => isNestable(c) && c.parentId !== parent.id && !editor.hasAncestor(parent, c.id))
+	if (!isNestable(parent) || !kids.length) return
+	editor.reparentShapes(kids, parent.id)
+	pendingNestAtom.set({ parentId: parent.id, childIds: kids.map((k) => k.id) })
+}
+
+/** Tar elementer ut av forelderen (til siden) og fjerner nesting-relasjonen. */
+export function unnest(editor, childIds) {
+	const kids = childIds.map((id) => editor.getShape(id)).filter(Boolean)
+	editor.reparentShapes(kids.filter((k) => k.parentId !== editor.getCurrentPageId()), editor.getCurrentPageId())
+	clearNesting(editor, kids.map((k) => k.id))
+}
+
+export function clearNesting(editor, childIds) {
+	const updates = childIds
+		.map((id) => editor.getShape(id))
+		.filter((k) => k?.meta?.nesting)
+		.map((k) => ({ id: k.id, type: k.type, meta: { ...k.meta, nesting: null } }))
+	if (updates.length) editor.updateShapes(updates)
+}
+
+/** Gyldige nesting-relasjoner fra forelder til barna. */
+export function nestingChoicesFor(editor, parentId, childIds) {
+	const parent = editor.getShape(parentId)
+	const kids = childIds.map((id) => editor.getShape(id)).filter(Boolean)
+	if (!parent || !kids.length) return []
+	return nestingChoices(TABLE, parent.props.elementType, kids.map((k) => k.props.elementType))
+}
+
+/** Lagrer nesting-relasjonen på barna. */
+export function setNesting(editor, childIds, relType) {
+	const updates = childIds
+		.map((id) => editor.getShape(id))
+		.filter(Boolean)
+		.map((k) => ({
+			id: k.id,
+			type: k.type,
+			meta: { ...k.meta, nesting: { relType, relationshipId: k.meta?.nesting?.relationshipId ?? `id-nest-${k.id.slice(6)}` } },
+		}))
+	editor.updateShapes(updates)
+	const parent = editor.getShape(editor.getShape(childIds[0])?.parentId)
+	say(`Nestet: ${parent?.props?.elementType ?? '?'} ${relType} ${updates.length === 1 ? editor.getShape(childIds[0]).props.elementType : `${updates.length} elementer`}`)
 }

@@ -69,7 +69,7 @@ function tryStraight(job, ports, ends, obstacles) {
 			const k = `${e.relId}|${e.terminal}`
 			return k === key || Math.abs(ports.get(k)[along] - v) >= MIN_PORT_GAP
 		})
-	const others = obstacles.filter((o) => o.id !== a.id && o.id !== b.id)
+	const others = obstaclesFor(job, obstacles)
 	for (const v of candidates) {
 		const p = { ...pa, [along]: v }
 		const q = { ...pb, [along]: v }
@@ -80,6 +80,13 @@ function tryStraight(job, ports, ends, obstacles) {
 		return [p, q]
 	}
 	return null
+}
+
+// Hindringer for én relasjon: alle elementer unntatt endene og forfedrene deres
+// (et nestet element ligger inni forelderen, så ruten må kunne gå gjennom den).
+function obstaclesFor({ a, b }, obstacles) {
+	const skip = new Set([a.id, b.id, ...(a.ancestors ?? []), ...(b.ancestors ?? [])])
+	return obstacles.filter((o) => !skip.has(o.id))
 }
 
 function distributePorts(ends, byId) {
@@ -96,7 +103,7 @@ function distributePorts(ends, byId) {
 }
 
 /**
- * @param elements [{id, x, y, w, h}] sidekoordinater
+ * @param elements [{id, x, y, w, h, point?, ancestors?}] sidekoordinater; ancestors = id-er til foreldre
  * @param relations [{id, sourceId, targetId, route, waypoints}]
  * @returns {Record<string, Array<{x,y}>>} rute per relasjon, i sidekoordinater
  */
@@ -135,12 +142,13 @@ export function planRoutes(elements, relations) {
 		else rest.push(job)
 	}
 	const used = Object.values(out).flatMap(usedSegments)
-	for (const { r, a, b, sa, sb } of rest) {
+	for (const job of rest) {
+		const { r, a, b, sa, sb } = job
 		const pa = ports.get(`${r.id}|start`)
 		const pb = ports.get(`${r.id}|end`)
 		const s1 = { x: pa.x + DIR[sa].x * MARGIN, y: pa.y + DIR[sa].y * MARGIN }
 		const s2 = { x: pb.x + DIR[sb].x * MARGIN, y: pb.y + DIR[sb].y * MARGIN }
-		const path = gridRoute(s1, DIR[sa], s2, DIR[sb], obstacles, { used })
+		const path = gridRoute(s1, DIR[sa], s2, DIR[sb], obstaclesFor(job, obstacles), { used })
 		out[r.id] = simplify(path ? [pa, ...path, pb] : orthogonalRoute(a, b))
 		used.push(...usedSegments(out[r.id]))
 	}

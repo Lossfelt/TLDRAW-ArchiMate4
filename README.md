@@ -4,7 +4,7 @@ Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med 
 
 Prosjektet er et alternativ og et supplement til den eksisterende draw.io-forken (`C:\Repositories\drawio-desktop`) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: fase 1 er ferdig, og fase 2 er i gang (v0.7.0). Se [TODO.md](TODO.md).
+Status: fase 1 er ferdig, og fase 2 er i gang (v0.8.0). Se [TODO.md](TODO.md).
 
 ## Kom i gang
 
@@ -85,9 +85,14 @@ Hver shape bærer semantikken i `meta`, uavhengig av utseendet:
 ```ts
 // element: archimateType er en av de 42 ArchiMate 4-typene (Role, Process, Service, ...),
 // layer er bare et fargehint
-meta: { archimateType: 'Role', elementId: 'id-…', layer: 'business', specialization?: 'Business Role' }
-// relasjon
-meta: { relType: 'Serving', relationshipId: 'id-…', accessType?: 'read' | 'write' | 'readwrite' | 'access', influenceStrength?: string }
+meta: { archimateType: 'Role', elementId: 'id-…', layer: 'business',
+        // når elementet ligger nestet i et annet (shapens parentId): relasjonen fra forelder til barn
+        nesting?: { relType: 'Composition', relationshipId: 'id-…' } }
+// relasjon (endene er bindinger av typen archimate-rel med terminal start/end)
+meta: { relType: 'Serving', relationshipId: 'id-…' }
+// varianter ligger i relasjonens props: accessType ('write' | 'read' | 'readwrite' | 'access'),
+// strength (influence: '', '++', '+', '0', '-', '--'), directed (association), route ('orthogonal' | 'straight')
+// junctions er archimate-element med elementType 'AndJunction' eller 'OrJunction'
 ```
 
 Validator, eksport og agenter jobber mot `meta`, ikke mot hvordan elementet ser ut.

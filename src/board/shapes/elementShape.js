@@ -13,6 +13,10 @@ import { createElement as h } from 'react'
 import { typeDef } from '../model/elements.js'
 import { outlinePath, labelBox } from '../model/outlines.js'
 import { ElementSvg, elementParts } from './elementSvg.js'
+import { nestingStatus } from '../model/nesting.js'
+import TABLE from '../model/relationships.js'
+import { nestInto, clearNesting } from '../actions.js'
+import { pendingNestAtom } from '../state.js'
 
 export const ELEMENT_SHAPE = 'archimate-element'
 
@@ -21,8 +25,8 @@ const versions = createShapePropsMigrationIds(ELEMENT_SHAPE, { AddLayer: 1 })
 
 const FONT = { family: 'Arial, sans-serif', size: 13 }
 
-function labelStyle(kind, w, h, hasIcon) {
-	const b = labelBox(kind, w, h, hasIcon)
+function labelStyle(kind, w, h, hasIcon, container) {
+	const b = labelBox(kind, w, h, hasIcon, container)
 	const topLeft = b.align === 'top-left'
 	return {
 		position: 'absolute', left: b.left, top: b.top, right: b.right, bottom: b.bottom,
@@ -75,6 +79,41 @@ export class ArchimateElementUtil extends ShapeUtil {
 		return true
 	}
 
+	// Nesting: elementer kan legges inni andre elementer (ikke i junctions).
+	canReceiveNewChildrenOfType(shape, type) {
+		return type === ELEMENT_SHAPE && typeDef(shape.props.elementType)?.outline !== 'junction'
+	}
+
+	// Barna beholder størrelsen når forelderen endres.
+	canResizeChildren() {
+		return false
+	}
+
+	onDragShapesIn(shape, shapes) {
+		nestInto(this.editor, shape, shapes)
+	}
+
+	onDragShapesOut(shape, shapes, info) {
+		const kids = shapes.filter((s) => s.parentId === shape.id)
+		if (!kids.length) return
+		// Dras de rett inn i et annet element, tar det elementets onDragShapesIn over.
+		if (!info.nextDraggingOverShapeId) this.editor.reparentShapes(kids, this.editor.getCurrentPageId())
+		clearNesting(this.editor, kids.map((k) => k.id))
+		const pending = pendingNestAtom.get()
+		if (pending?.parentId === shape.id) pendingNestAtom.set(null)
+	}
+
+	hasChildren(shape) {
+		return this.editor.getSortedChildIdsForParent(shape.id).length > 0
+	}
+
+	/** Status for nestingen til dette elementet, se model/nesting.js. */
+	nesting(shape) {
+		const parent = this.editor.getShape(shape.parentId)
+		const parentType = parent?.type === ELEMENT_SHAPE ? parent.props.elementType : null
+		return { parent, status: nestingStatus(TABLE, parentType, shape.props.elementType, shape.meta?.nesting) }
+	}
+
 	isAspectRatioLocked(shape) {
 		return typeDef(shape.props.elementType)?.outline === 'junction'
 	}
@@ -94,15 +133,31 @@ export class ArchimateElementUtil extends ShapeUtil {
 			HTMLContainer,
 			{ style: { position: 'relative', width: w, height, overflow: 'visible' }, title: def?.label ?? elementType },
 			h(ElementSvg, { elementType, layer, w, h: height }),
-			h('div', { style: labelStyle(kind, w, height, !!def?.icon) }, editing ? this.nameEditor(shape) : labelText(shape.props))
+			h('div', { style: labelStyle(kind, w, height, !!def?.icon, this.hasChildren(shape)) }, editing ? this.nameEditor(shape) : labelText(shape.props)),
+			this.nestingMarker(shape)
 		)
+	}
+
+	// Rød markør når nestingen mangler relasjon eller er ugyldig (ikke mens menyen venter).
+	nestingMarker(shape) {
+		const { status } = this.nesting(shape)
+		if (status !== 'missing' && status !== 'invalid') return null
+		if (pendingNestAtom.get()?.childIds?.includes(shape.id)) return null
+		const text = status === 'missing' ? 'Nestet uten relasjon' : `Ugyldig nesting: ${shape.meta.nesting.relType}`
+		return h('div', {
+			title: `${text}. Marker elementet for å velge relasjon.`,
+			style: {
+				position: 'absolute', left: -7, top: -7, width: 14, height: 14, borderRadius: 7, background: '#d40000',
+				color: '#fff', fontSize: 11, fontWeight: 'bold', lineHeight: '14px', textAlign: 'center', fontFamily: 'Arial',
+			},
+		}, '!')
 	}
 
 	toSvg(shape) {
 		const { elementType, layer, w, h: height } = shape.props
 		const def = typeDef(elementType)
 		const kind = def?.outline ?? 'rect'
-		const b = labelBox(kind, w, height, !!def?.icon)
+		const b = labelBox(kind, w, height, !!def?.icon, this.hasChildren(shape))
 		const topLeft = b.align === 'top-left'
 		const label = labelText(shape.props)
 		const lines = label ? wrap(label, w - b.left - b.right) : []

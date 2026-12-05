@@ -6,6 +6,7 @@ import { JUNCTION_TYPES } from '../model/junction.js'
 import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
 import { menuAtom } from '../state.js'
+import { nestingItems, cancelNesting } from './nesting.js'
 
 const MENU = {
 	position: 'absolute', minWidth: 180, maxHeight: 'min(420px, calc(100% - 140px))', overflowY: 'auto', background: '#fff', border: '1px solid #bbb',
@@ -86,9 +87,13 @@ function freeArea(box) {
 export function ConnectMenu({ editor, menu }) {
 	const close = (e) => {
 		stopEventPropagation(e)
+		if (menu.kind === 'nesting') cancelNesting(editor, menu)
 		menuAtom.set(null)
 	}
-	const items = menu.kind === 'relation' ? relationItems(editor, menu) : elementItems(editor, menu)
+	const items =
+		menu.kind === 'relation' ? relationItems(editor, menu)
+		: menu.kind === 'nesting' ? nestingItems(editor, menu, { item, TITLE })
+		: elementItems(editor, menu)
 	// Hold menyen innenfor canvas: flytt den til venstre/opp hvis den ville gått utenfor.
 	const ref = useRef(null)
 	const [pos, setPos] = useState({ left: menu.x + 4, top: menu.y + 4 })

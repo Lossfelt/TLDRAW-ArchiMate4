@@ -36,7 +36,7 @@ Kjente svakheter:
 - [x] Flytte segmenter på valgt relasjon (manuelle knekkpunkter) og «Auto-rute» for å tilbakestille (v0.4.0)
 - [x] Tooltips med kort beskrivelse for alle elementer, junctions og relasjoner i paletten, koblingsmenyen og relasjonspanelet (v0.6.2). Elementtekstene er hentet fra draw.io-forken
 - [x] Valg mellom rett og ortogonal linje per relasjon i panelet (v0.7.0). Rette linjer har ikke hopp
-- [ ] Nesting med semantisk tolkning
+- [x] Nesting med semantisk tolkning: slipp et element inni et annet og velg blant gyldige relasjoner fra forelder til barn. Relasjonen lagres i barnets `meta.nesting` og valideres mot B.5. Klikk utenfor menyen eller «Ta ut» fjerner nestingen, og elementer uten gyldig nesting-relasjon får rød markør. Ruter til nestede elementer går gjennom forelderen (v0.8.0)
 
 ## Fase 3: Verktøy
 - [ ] Lint-script (CLI) mot `.tldraw`
