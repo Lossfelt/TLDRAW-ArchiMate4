@@ -29,3 +29,23 @@ export function nestingStatus(table, parentType, childType, nesting) {
 	if (!nesting?.relType) return 'missing'
 	return checkRelation(table, parentType, nesting.relType, childType).status
 }
+
+// Luft rundt nestede barn når forelderen endrer størrelse; øverst også plass til navnet.
+export const CHILD_PAD = { side: 8, top: 28 }
+
+/**
+ * Utvider `rect` ({x, y, w, h}) så den omslutter `kids` (samme koordinatsystem) med luft.
+ * Brukes ved resize, så forelderen aldri blir mindre enn barna.
+ */
+export function fitAroundChildren(rect, kids, pad = CHILD_PAD) {
+	if (!kids.length) return rect
+	const minX = Math.min(...kids.map((k) => k.x)) - pad.side
+	const minY = Math.min(...kids.map((k) => k.y)) - pad.top
+	const maxX = Math.max(...kids.map((k) => k.x + k.w)) + pad.side
+	const maxY = Math.max(...kids.map((k) => k.y + k.h)) + pad.side
+	const left = Math.min(rect.x, minX)
+	const top = Math.min(rect.y, minY)
+	const right = Math.max(rect.x + rect.w, maxX)
+	const bottom = Math.max(rect.y + rect.h, maxY)
+	return { x: left, y: top, w: right - left, h: bottom - top }
+}

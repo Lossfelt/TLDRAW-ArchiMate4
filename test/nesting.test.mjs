@@ -28,3 +28,16 @@ test('nestingStatus', () => {
 	assert.notEqual(nestingStatus(TABLE, 'BusinessActor', 'Role', { relType: 'Assignment' }), 'invalid')
 	assert.equal(nestingStatus(TABLE, 'BusinessObject', 'BusinessActor', { relType: 'Assignment' }), 'invalid')
 })
+
+test('fitAroundChildren hindrer at forelderen blir mindre enn barna', async () => {
+	const { fitAroundChildren, CHILD_PAD } = await import('../src/board/model/nesting.js')
+	const kids = [{ x: 100, y: 100, w: 50, h: 30 }]
+	// Dratt fra venstre kant forbi barnet: venstre kant stopper før barnet.
+	const r = fitAroundChildren({ x: 120, y: 0, w: 200, h: 200 }, kids)
+	assert.equal(r.x, 100 - CHILD_PAD.side)
+	assert.equal(r.x + r.w, 320)
+	// Krympet ovenfra: plass til navnet over barnet.
+	assert.equal(fitAroundChildren({ x: 0, y: 90, w: 300, h: 100 }, kids).y, 100 - CHILD_PAD.top)
+	// Stor nok fra før: uendret.
+	assert.deepEqual(fitAroundChildren({ x: 0, y: 0, w: 300, h: 300 }, kids), { x: 0, y: 0, w: 300, h: 300 })
+})

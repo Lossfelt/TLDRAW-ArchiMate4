@@ -13,7 +13,7 @@ import { createElement as h } from 'react'
 import { typeDef } from '../model/elements.js'
 import { outlinePath, labelBox } from '../model/outlines.js'
 import { ElementSvg, elementParts } from './elementSvg.js'
-import { nestingStatus } from '../model/nesting.js'
+import { nestingStatus, fitAroundChildren } from '../model/nesting.js'
 import TABLE from '../model/relationships.js'
 import { nestInto, clearNesting } from '../actions.js'
 import { pendingNestAtom } from '../state.js'
@@ -218,7 +218,43 @@ export class ArchimateElementUtil extends ShapeUtil {
 		return new Path2D(outlinePath(kind, shape.props.w, shape.props.h))
 	}
 
+	// Nestede barn skal ligge i ro på siden mens forelderen endrer størrelse. Barnas
+	// x/y er relative til forelderens hjørne, så de må kompenseres når hjørnet flytter seg.
+	// Forelderen kan heller ikke bli mindre enn barna (med luft og plass til navnet).
+	onResizeStart(shape) {
+		this.resizeKids().set(shape.id, this.captureKids(shape))
+	}
+
+	onResizeEnd(shape) {
+		this.resizeKids().delete(shape.id)
+	}
+
 	onResize(shape, info) {
-		return resizeBox(shape, info)
+		const next = resizeBox(shape, info)
+		const cache = this.resizeKids()
+		if (!cache.has(shape.id)) cache.set(shape.id, this.captureKids(shape))
+		const kids = cache.get(shape.id)
+		if (!kids.length) return next
+		const fit = fitAroundChildren({ x: next.x, y: next.y, w: next.props.w, h: next.props.h }, kids)
+		this.editor.updateShapes(kids.map((k) => ({ id: k.id, type: k.type, x: k.x - fit.x, y: k.y - fit.y })))
+		return { ...next, x: fit.x, y: fit.y, props: { ...next.props, w: fit.w, h: fit.h } }
+	}
+
+	resizeKids() {
+		this._resizeKids ??= new Map()
+		return this._resizeKids
+	}
+
+	/** Barnas posisjon og størrelse i forelderens foreldrerom, slik onResize regner. */
+	captureKids(shape) {
+		return this.editor
+			.getSortedChildIdsForParent(shape.id)
+			.map((id) => this.editor.getShape(id))
+			.filter(Boolean)
+			.map((k) => {
+				const b = this.editor.getShapePageBounds(k)
+				const p = this.editor.getPointInParentSpace(shape, { x: b.x, y: b.y })
+				return { id: k.id, type: k.type, x: p.x, y: p.y, w: b.w, h: b.h }
+			})
 	}
 }

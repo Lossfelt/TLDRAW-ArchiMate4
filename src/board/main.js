@@ -44,6 +44,19 @@ export function rerouteAll(editor) {
 	return updates
 }
 
+// Nesting-relasjonen (meta.nesting) gjelder bare så lenge elementet ligger i et element.
+// tldraw kan selv flytte barn ut (f.eks. når de ikke lenger overlapper forelderen).
+function staleNesting(editor, shape) {
+	return shape.type === ELEMENT_SHAPE && shape.meta?.nesting && editor.getShape(shape.parentId)?.type !== ELEMENT_SHAPE
+}
+
+function clearStaleNesting(editor, shapes) {
+	const updates = shapes
+		.filter((s) => staleNesting(editor, s))
+		.map((s) => ({ id: s.id, type: s.type, meta: { ...s.meta, nesting: null } }))
+	if (updates.length) editor.updateShapes(updates)
+}
+
 export default function ({ editor, signal, app }) {
 	// På delte boards ruter bare verten, så klientene ikke skriver om hverandre.
 	if (app?.board && app.board.isHost === false) return
@@ -72,6 +85,7 @@ export default function ({ editor, signal, app }) {
 		se.registerAfterDeleteHandler('shape', (s) => isOurs(s) && mark()),
 		se.registerAfterChangeHandler('shape', (prev, next) => {
 			if (next.type === ELEMENT_SHAPE && boundsChanged(prev, next)) mark()
+			if (prev.parentId !== next.parentId && staleNesting(editor, next)) clearStaleNesting(editor, [next])
 			if (next.type === RELATION_SHAPE && (prev.props.waypoints !== next.props.waypoints || prev.props.route !== next.props.route)) mark()
 		}),
 		se.registerAfterCreateHandler('binding', (b) => b.type === REL_BINDING && mark()),
@@ -80,5 +94,7 @@ export default function ({ editor, signal, app }) {
 		se.registerOperationCompleteHandler(() => dirty && apply()),
 	]
 	signal.addEventListener('abort', () => offs.forEach((off) => off()))
+	const allShapes = editor.getPages().flatMap((p) => [...editor.getPageShapeIds(p)].map((id) => editor.getShape(id)))
+	clearStaleNesting(editor, allShapes.filter(Boolean))
 	apply()
 }
