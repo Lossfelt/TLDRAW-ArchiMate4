@@ -12,13 +12,13 @@ Krever at tldraw Desktop kjører, og Node 22 eller nyere.
 
 ### Gjør et lerret til ArchiMate-diagram
 
-Lag snarveien én gang:
+Lag snarveien én gang per maskin, etter at repoet er klonet:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1   # valgfritt: -Hotkey 'Ctrl+Alt+M'
+```bash
+npm run shortcut        # eller: powershell -ExecutionPolicy Bypass -File scriptswindowsinstall-shortcut.ps1 -Hotkey 'Ctrl+Alt+M'
 ```
 
-Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en eldre versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Snarveien kjører `npm run archimate`, som også kan kjøres direkte.
+Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en eldre versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Installasjonen kopierer biblioteket til `%LOCALAPPDATA%TLDRAW-ArchiMate4`, så repoet kan flyttes eller slettes etterpå. Kjør `npm run shortcut` på nytt etter en ny versjon av biblioteket. Node må være installert. `npm run archimate` gjør det samme fra repoet.
 
 ### Kommandoer
 

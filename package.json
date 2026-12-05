@@ -9,6 +9,7 @@
     "build:data": "node scripts/build-data.mjs",
     "install-board": "node scripts/install-board.mjs",
     "archimate": "node scripts/archimate.mjs",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/install-shortcut.ps1",
     "lint": "node scripts/lint.mjs",
     "export-exchange": "node scripts/export-exchange.mjs",
     "import-exchange": "node scripts/import-exchange.mjs"
