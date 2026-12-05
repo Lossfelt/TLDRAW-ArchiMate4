@@ -10,7 +10,7 @@ import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.11.0'
+export const LIB_VERSION = '0.12.0'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
@@ -111,15 +111,45 @@ function RelationButtons({ editor }) {
 	)
 }
 
+// Sammenfoldet eller ikke huskes for brukeren på denne maskinen, på tvers av lerreter.
+const COLLAPSED_KEY = 'archimate.paletteCollapsed'
+const readCollapsed = () => {
+	try {
+		return localStorage.getItem(COLLAPSED_KEY) === '1'
+	} catch {
+		return false
+	}
+}
+const FOLD_BTN = { border: '1px solid #aaa', borderRadius: 4, background: '#fff', cursor: 'pointer', fontSize: 12, padding: '1px 6px' }
+
 export function Palette() {
 	const editor = useEditor()
 	const msg = useValue('msg', () => messageAtom.get(), [])
 	const [query, setQuery] = useState('')
+	const [collapsed, setCollapsedState] = useState(readCollapsed)
 	const panelRef = useRef(null)
+	const setCollapsed = (v) => {
+		setCollapsedState(v)
+		try {
+			localStorage.setItem(COLLAPSED_KEY, v ? '1' : '0')
+		} catch {}
+	}
+	const message = msg.text && h('div', { style: { marginTop: 8, color: MSG_COLOR[msg.kind], whiteSpace: 'normal' } }, msg.text)
+	if (collapsed) {
+		return h(
+			'div',
+			{ 'data-archimate-palette': '', style: { ...PANEL, width: 'auto', maxWidth: 210, padding: '5px 8px' }, onPointerDown: stopEventPropagation },
+			h('button', { style: { ...FOLD_BTN, fontWeight: 'bold' }, title: 'Vis ArchiMate-paletten', onClick: () => setCollapsed(false) }, 'ArchiMate ›'),
+			message
+		)
+	}
 	return h(
 		'div',
 		{ ref: panelRef, 'data-archimate-palette': '', style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
-		h('div', { style: { fontWeight: 'bold', marginBottom: 6 } }, `ArchiMate 4 (v${LIB_VERSION})`),
+		h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 } },
+			h('b', null, `ArchiMate 4 (v${LIB_VERSION})`),
+			h('button', { style: FOLD_BTN, title: 'Fold sammen paletten', onClick: () => setCollapsed(true) }, '‹')
+		),
 		h('input', {
 			value: query,
 			placeholder: 'Søk element …',
@@ -130,6 +160,6 @@ export function Palette() {
 		h(ElementPicker, { editor, query, panelRef }),
 		h('div', { style: HEADER }, 'Relasjoner (eller dra fra håndtak på et element)'),
 		h(RelationButtons, { editor }),
-		msg.text && h('div', { style: { marginTop: 8, color: MSG_COLOR[msg.kind], whiteSpace: 'normal' } }, msg.text)
+		message
 	)
 }
