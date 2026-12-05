@@ -91,6 +91,8 @@ export default function ({ editor, signal, app }) {
 		se.registerAfterCreateHandler('binding', (b) => b.type === REL_BINDING && mark()),
 		se.registerAfterDeleteHandler('binding', (b) => b.type === REL_BINDING && mark()),
 		se.registerAfterChangeHandler('binding', (prev, next) => next.type === REL_BINDING && prev.props.terminal !== next.props.terminal && mark()),
+		// Bare gjeldende side rutes; andre sider (f.eks. fra import) rutes når de vises.
+		se.registerAfterChangeHandler('instance', (prev, next) => prev.currentPageId !== next.currentPageId && mark()),
 		se.registerOperationCompleteHandler(() => dirty && apply()),
 	]
 	signal.addEventListener('abort', () => offs.forEach((off) => off()))

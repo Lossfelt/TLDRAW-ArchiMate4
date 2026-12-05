@@ -15,9 +15,13 @@ npm test                                         # enhetstester for modell og va
 npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt board med biblioteket
 npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
 npm run lint -- examples/alle-elementer.tldraw   # lint av en lagret fil (trenger ikke appen)
+npm run export-exchange -- examples/alle-elementer.tldraw [ut.xml]   # Open Group Exchange Format
+npm run import-exchange -- modell.xml [--name navn] [--dir mappe] [--dry-run]   # nytt board fra XML
 ```
 
 Lint leser `.tldraw` (zip med SQLite, via `node:sqlite`) og `.tldr` (JSON). Den gir feil for ugyldige relasjoner og junction-kjeder (B.5, §5.5), nesting uten eller med ugyldig relasjon, ukjente typer og løse relasjoner. Advarsler gis for elementer uten navn, duplikater, ufullstendige junctions, gammel nesting og løse bindinger. Med `--verbose` vises også utledede relasjoner, og `--json` gir maskinlesbar utdata. Exit-koden er 1 hvis det finnes feil. Lint leser det som er lagret, så lagre i appen først.
+
+Exchange Format: det finnes ingen publisert ArchiMate 4-utgave, så eksporten følger 3.1/3.2 (namespace `http://www.opengroup.org/xsd/archimate/3.0/`) og er gyldig mot XSD-en. Hver side blir ett view, og nesting blir en relasjon i modellen og et nestet node. Generiske v4-elementer eksporteres med lagprefiks (Process i applikasjonslaget blir ApplicationProcess, Role blir BusinessRole). Når 3.1-typen ikke er nok til å finne tilbake til v4-typen og laget, lagres de som egenskapene «ArchiMate 4 type» og «ArchiMate 4 layer». Importen gjør v3-typer om etter Appendix E.4 (for eksempel Constraint til Requirement og BusinessInteraction til Process) og skriver en rapport over det som er endret eller hoppet over. Den oppretter et nytt board i tldraw Desktop, så appen må kjøre.
 
 I boardet:
 - Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
@@ -39,7 +43,9 @@ src/board/          board-script som installeres i .tldraw-filer
   ui/               shape-picker, koblingshåndtak og menyer
   actions.js        opprette elementer og relasjoner (deles av UI og verktøy)
 data/               relasjonstabell (B.5), kilde for model/relationships.js
-scripts/            build-data, install-board og lint (lib/tldrawFile.mjs leser filene)
+scripts/            CLI-er: build-data, install-board, lint, export-exchange, import-exchange
+  lib/              lesing av .tldraw/.tldr og kall mot tldraw-serveren
+src/convert/        konvertere (ren logikk): Exchange Format og XML
 test/               node:test
 spikes/, docs/      fase 0
 ```

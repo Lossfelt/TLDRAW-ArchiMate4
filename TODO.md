@@ -40,7 +40,7 @@ Kjente svakheter:
 
 ## Fase 3: Verktøy
 - [x] Lint-script (CLI) mot `.tldraw` og `.tldr`: `npm run lint -- <fil>`. Sjekker relasjoner (B.5), junction-kjeder, nesting, ukjente typer, navn, duplikater og løse bindinger. Exit-kode 1 ved feil
-- [ ] Eksport og import av Open Group Exchange Format
+- [x] Eksport og import av Open Group Exchange Format 3.1 (siste publiserte versjon, ingen v4-utgave finnes): `npm run export-exchange -- <fil>` og `npm run import-exchange -- <modell.xml>`. Eksporten valideres mot XSD 3.1. v3-typer gjøres om etter E.4 ved import. v4-type og lag som 3.1 ikke kan uttrykke, lagres som egenskaper, så rundtur er tapsfri
 - [ ] Konverter for `.drawio` til og fra `.tldraw`
 - [ ] Auto-layout med ELK
 
@@ -49,6 +49,8 @@ Kjente svakheter:
 - [ ] Utvid `tldraw-offline` med en lint- og layout-arbeidsflyt for ArchiMate
 
 ## Åpne spørsmål
+- Exchange Format: import og eksport er ikke prøvd mot Archi eller andre verktøy, bare mot XSD 3.1 og egen rundtur. Elementer og relasjoner som bare finnes i modellen (ikke i noe view) importeres ikke. Labels, containere og linjer til linjer hoppes over
+- Når Open Group publiserer Exchange Format for ArchiMate 4, må typene i `src/convert/exchangeTypes.js` oppdateres
 - Lint varsler om junctions med færre enn tre relasjoner (eller uten både inn og ut). Det er en egen antakelse om at junctionen da er overflødig, ikke en regel fra §5.5
 - Må andre maskiner godkjenne board-scriptet? (fase 1)
 - Kommersiell SDK-lisens hvis vi senere går over til en egen app

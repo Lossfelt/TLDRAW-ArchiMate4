@@ -5,11 +5,7 @@ import { checkRelation, REL_LETTER } from './validate.js'
 import { typeDef } from './elements.js'
 import { isJunction, junctionStatus } from './junction.js'
 import { nestingStatus } from './nesting.js'
-
-// Samme verdier som ELEMENT_SHAPE, RELATION_SHAPE og REL_BINDING i shapes/ (som importerer tldraw).
-const ELEMENT = 'archimate-element'
-const RELATION = 'archimate-relation'
-const BINDING = 'archimate-rel'
+import { ELEMENT, RELATION, BINDING, indexRecords, pageOf } from './records.js'
 
 export const SEVERITIES = ['error', 'warning', 'info']
 
@@ -19,36 +15,13 @@ const label = (s) => {
 	return name ? `«${name}» (${s.props.elementType})` : s.props.elementType
 }
 
-/** Side for en shape, også når den ligger nestet i en annen shape. */
-function pageOf(shapes, s) {
-	let p = s
-	while (p && !p.parentId.startsWith('page:')) p = shapes.get(p.parentId)
-	return p?.parentId ?? null
-}
-
-/** Endene til hver relasjon: Map relId -> {source, target} (shapes, eller undefined). */
-function relationEnds(shapes, bindings) {
-	const ends = new Map()
-	for (const b of bindings) {
-		if (b.type !== BINDING) continue
-		const e = ends.get(b.fromId) ?? {}
-		e[b.props.terminal === 'start' ? 'source' : 'target'] = shapes.get(b.toId)
-		ends.set(b.fromId, e)
-	}
-	return ends
-}
-
 /**
  * @param table B.5-tabellen
  * @param records alle poster fra fila eller storen
  * @returns [{severity, code, message, shapeId, pageId}]
  */
 export function lintRecords(table, records) {
-	const shapes = new Map(records.filter((r) => r.typeName === 'shape').map((r) => [r.id, r]))
-	const bindings = records.filter((r) => r.typeName === 'binding')
-	const elements = [...shapes.values()].filter((s) => s.type === ELEMENT)
-	const relations = [...shapes.values()].filter((s) => s.type === RELATION)
-	const ends = relationEnds(shapes, bindings)
+	const { shapes, bindings, elements, relations, ends } = indexRecords(records)
 	const out = []
 	const add = (severity, code, shape, message) => out.push({ severity, code, message, shapeId: shape.id, pageId: pageOf(shapes, shape) })
 
