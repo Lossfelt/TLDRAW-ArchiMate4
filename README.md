@@ -134,3 +134,7 @@ Fase 0 er ferdig, se [docs/fase0-funn.md](docs/fase0-funn.md):
 - tldraw Desktop støtter egne shapes og bindinger via board-scripts (`script/config.js`). Det er verifisert med `spikes/spike-01`.
 - En egen SDK-app krever lisensnøkkel i produksjon. Board-scripts gjør ikke det.
 - Anbefalt plattform for fase 1 og 2 er board-scripts i tldraw Desktop. Beslutningen gjenstår.
+
+## Lisens
+
+Apache-2.0, se [LICENSE](LICENSE). Relasjonstabellen i `data/relationships.json` er hentet fra ArchiMate 4-spesifikasjonen (The Open Group), Appendix B.5.

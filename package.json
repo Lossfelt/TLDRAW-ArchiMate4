@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "ArchiMate 4-notasjon og validering for tldraw Desktop (board-scripts)",
+  "license": "Apache-2.0",
   "scripts": {
     "test": "node --test",
     "build:data": "node scripts/build-data.mjs",
