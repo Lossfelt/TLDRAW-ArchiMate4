@@ -64,7 +64,7 @@ test('import av v3-modell: fjernede typer, nesting og linjer', () => {
   </elements>
   <relationships>
     <relationship identifier="r1" source="a" target="f" xsi:type="Assignment"/>
-    <relationship identifier="r2" source="f" target="o" xsi:type="Access" accessType="Read"/>
+    <relationship identifier="r2" source="f" target="o" xsi:type="Access" accessType="Read"><name>Leser</name></relationship>
     <relationship identifier="r3" source="a" target="c" xsi:type="Realization"/>
   </relationships>
   <views><diagrams><view identifier="v1" xsi:type="Diagram"><name>Oversikt</name>
@@ -91,6 +91,9 @@ test('import av v3-modell: fjernede typer, nesting og linjer', () => {
 	assert.equal(byId.get('shape:nc').props.elementType, 'Requirement')
 	assert.ok(!byId.has('shape:c1'), 'nesting-relasjonen tegnes ikke som linje')
 	assert.equal(byId.get('shape:c2').props.accessType, 'read')
+	assert.equal(byId.get('shape:c2').props.name, 'Leser')
+	const again = toExchange(shapes.map((s) => ({ typeName: 'shape', ...s })).concat(bindings.map((b) => ({ typeName: 'binding', ...b })), [{ typeName: 'page', ...page, index: 'a1' }]))
+	assert.match(again.xml, /<relationship[^>]*identifier="r2"[^>]*>\s*<name>Leser<\/name>/)
 	assert.equal(bindings.length, 2)
 	const text = report.map((r) => r.message).join('\n')
 	assert.match(text, /Constraint er fjernet/)

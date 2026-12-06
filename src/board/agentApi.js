@@ -97,16 +97,16 @@ export function createAgentApi(editor, routing = null) {
 
 		/**
 		 * Lager en relasjon hvis den er gyldig. Varianter: accessType (Access), strength
-		 * (Influence), directed (Association), route: 'orthogonal' | 'straight'. Returnerer id.
+		 * (Influence), directed (Association), route: 'orthogonal' | 'straight'. name: tekst på linjen. Returnerer id.
 		 */
-		relate(sourceId, targetId, relType, { accessType, strength, directed, route } = {}) {
+		relate(sourceId, targetId, relType, { accessType, strength, directed, route, name } = {}) {
 			const source = shape(sourceId)
 			const target = shape(targetId)
 			const ok = relationChoicesFor(editor, source, target).map((c) => c.relType)
 			if (!ok.includes(relType)) fail(`${source.props.elementType} ${relType} ${target.props.elementType} er ikke gyldig. Gyldige: ${ok.join(', ') || 'ingen'}`)
 			if (accessType && !ACCESS_TYPES.includes(accessType)) fail(`ukjent accessType ${accessType}. Gyldige: ${ACCESS_TYPES.join(', ')}`)
 			const id = createRelation(editor, source, target, relType)
-			const props = { ...(accessType && { accessType }), ...(strength !== undefined && { strength }), ...(directed !== undefined && { directed }), ...(route && { route }) }
+			const props = { ...(accessType && { accessType }), ...(strength !== undefined && { strength }), ...(directed !== undefined && { directed }), ...(route && { route }), ...(name && { name: String(name) }) }
 			if (Object.keys(props).length) editor.updateShape({ id, type: RELATION_SHAPE, props })
 			return id
 		},
@@ -130,7 +130,7 @@ export function createAgentApi(editor, routing = null) {
 		/** Elementer på gjeldende side: [{id, type, layer, name, parentId}]. */
 		elements: () => editor.getCurrentPageShapes().filter((s) => s.type === ELEMENT_SHAPE).map(describe),
 
-		/** Relasjoner på gjeldende side: [{id, relType, sourceId, targetId}]. */
+		/** Relasjoner på gjeldende side: [{id, relType, name, sourceId, targetId}]. */
 		relations: () =>
 			editor
 				.getCurrentPageShapes()
@@ -138,7 +138,7 @@ export function createAgentApi(editor, routing = null) {
 				.map((r) => {
 					const b = editor.getBindingsFromShape(r, REL_BINDING)
 					const end = (t) => b.find((x) => x.props.terminal === t)?.toId ?? null
-					return { id: r.id, relType: r.props.relType, sourceId: end('start'), targetId: end('end') }
+					return { id: r.id, relType: r.props.relType, name: r.props.name, sourceId: end('start'), targetId: end('end') }
 				}),
 
 		/** Første element med dette navnet på gjeldende side (mellomrom normalisert), eller null. */

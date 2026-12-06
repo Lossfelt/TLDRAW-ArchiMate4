@@ -104,3 +104,19 @@ export function simplify(points) {
 export function angle(p, q) {
 	return (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI
 }
+
+/** Midtpunktet på det lengste segmentet: der navnet på en relasjon står. Ved likt, det første. */
+export function labelAnchor(points) {
+	let best = null
+	let bestLen = -1
+	for (let i = 0; i < points.length - 1; i++) {
+		const p = points[i]
+		const q = points[i + 1]
+		const len = Math.hypot(q.x - p.x, q.y - p.y)
+		if (len > bestLen + 0.01) {
+			bestLen = len
+			best = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
+		}
+	}
+	return best ?? points[0] ?? { x: 0, y: 0 }
+}

@@ -137,8 +137,8 @@ function readView(view, ctx) {
 		const id = `shape:${attr(c, 'identifier')}`
 		shapes.push({
 			id, type: 'archimate-relation', parentId: pageId, x: 0, y: 0,
-			props: { relType: rel.relType, accessType: rel.accessType, strength: rel.strength, directed: rel.directed },
-			meta: compact({ relType: rel.relType, relationshipId: rel.id, name: rel.name, documentation: rel.doc, properties: rel.props }),
+			props: { relType: rel.relType, accessType: rel.accessType, strength: rel.strength, directed: rel.directed, name: rel.name ?? '' },
+			meta: compact({ relType: rel.relType, relationshipId: rel.id, documentation: rel.doc, properties: rel.props }),
 		})
 		for (const [terminal, end] of [['start', s], ['end', t]]) {
 			bindings.push({ id: `binding:${attr(c, 'identifier')}-${terminal}`, type: 'archimate-rel', fromId: id, toId: end.shapeId, props: { terminal } })

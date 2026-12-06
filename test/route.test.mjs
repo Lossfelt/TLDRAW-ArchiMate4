@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { orthogonalRoute, segments, findJumps, pathWithJumps } from '../src/board/model/route.js'
+import { orthogonalRoute, segments, findJumps, pathWithJumps, labelAnchor } from '../src/board/model/route.js'
 
 const box = (x, y, w = 100, h = 50) => ({ x, y, w, h })
 
@@ -51,4 +51,9 @@ test('hopp sorteres i kjøreretningen', () => {
 	const h = [{ x: 200, y: 50 }, { x: 0, y: 50 }]
 	const vs = [60, 140].map((x) => [{ x, y: 0 }, { x, y: 100 }])
 	assert.deepEqual(findJumps(h, vs), [[140, 60]])
+})
+
+test('labelAnchor gir midten av det lengste segmentet', () => {
+	assert.deepEqual(labelAnchor([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 100 }, { x: 40, y: 100 }]), { x: 20, y: 50 })
+	assert.deepEqual(labelAnchor([{ x: 0, y: 0 }, { x: 100, y: 0 }]), { x: 50, y: 0 })
 })

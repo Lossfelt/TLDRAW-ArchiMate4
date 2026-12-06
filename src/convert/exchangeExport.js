@@ -48,7 +48,7 @@ function collectModel(idx, report) {
 		if (p.relType === 'Access') extra.accessType = ACCESS_EXPORT[p.accessType] ?? 'Write'
 		if (p.relType === 'Influence' && p.strength) extra.modifier = p.strength
 		if (p.relType === 'Association' && p.directed) extra.isDirected = 'true'
-		relationships.set(id, { id, xsiType: p.relType, source: elementId(source), target: elementId(target), extra, name: r.meta?.name, doc: r.meta?.documentation, props: r.meta?.properties ?? [] })
+		relationships.set(id, { id, xsiType: p.relType, source: elementId(source), target: elementId(target), extra, name: p.name || r.meta?.name || undefined, doc: r.meta?.documentation, props: r.meta?.properties ?? [] })
 	}
 	for (const child of idx.elements) {
 		const parent = idx.shapes.get(child.parentId)

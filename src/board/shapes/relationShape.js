@@ -4,17 +4,20 @@ import {
 	ShapeUtil,
 	BindingUtil,
 	Polyline2d,
+	Rectangle2d,
+	Group2d,
 	SVGContainer,
 	T,
 	Vec,
 	createShapePropsMigrationIds,
 	createShapePropsMigrationSequence,
 } from 'tldraw'
-import { createElement as h } from 'react'
+import { createElement as h, Fragment } from 'react'
 import { notationFor } from '../model/notation.js'
 import { checkRelation } from '../model/validate.js'
 import { isJunction, junctionStatus } from '../model/junction.js'
 import { findJumps, pathWithJumps, angle } from '../model/route.js'
+import { nameBox, nameLabel, nameEditor } from './relationName.js'
 import TABLE from '../model/relationships.js'
 import { head } from './heads.js'
 
@@ -23,7 +26,7 @@ export const REL_BINDING = 'archimate-rel'
 const INVALID = '#d40000'
 const JUMP_RADIUS = 5
 
-const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3 })
+const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3, AddName: 4 })
 const POINT = T.object({ x: T.number, y: T.number })
 
 /** Kilde- og mål-shape for en relasjon, eller null. */
@@ -100,6 +103,7 @@ export class ArchimateRelationUtil extends ShapeUtil {
 		accessType: T.literalEnum('write', 'read', 'readwrite', 'access'),
 		strength: T.string,
 		directed: T.boolean,
+		name: T.string,
 	}
 	static migrations = createShapePropsMigrationSequence({
 		sequence: [
@@ -141,14 +145,28 @@ export class ArchimateRelationUtil extends ShapeUtil {
 					delete props.directed
 				},
 			},
+			{
+				id: versions.AddName,
+				up(props) {
+					props.name = ''
+				},
+				down(props) {
+					delete props.name
+				},
+			},
 		],
 	})
 
 	getDefaultProps() {
 		return {
 			relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [],
-			accessType: 'write', strength: '', directed: false,
+			accessType: 'write', strength: '', directed: false, name: '',
 		}
+	}
+
+	// Dobbeltklikk gir navn til relasjonen.
+	canEdit() {
+		return true
 	}
 
 	canResize() {
@@ -173,7 +191,10 @@ export class ArchimateRelationUtil extends ShapeUtil {
 	}
 
 	getGeometry(shape) {
-		return new Polyline2d({ points: shape.props.points.map((p) => new Vec(p.x, p.y)) })
+		const line = new Polyline2d({ points: shape.props.points.map((p) => new Vec(p.x, p.y)) })
+		if (!shape.props.name) return line
+		const b = nameBox(shape)
+		return new Group2d({ children: [line, new Rectangle2d({ x: b.x, y: b.y, width: b.w, height: b.h, isFilled: true, isLabel: true })] })
 	}
 
 	jumps(shape) {
@@ -184,7 +205,7 @@ export class ArchimateRelationUtil extends ShapeUtil {
 		return findJumps(shape.props.points, others, JUMP_RADIUS)
 	}
 
-	drawing(shape) {
+	drawing(shape, editing = false) {
 		const { points } = shape.props
 		const n = notationFor(shape.props.relType, shape.props)
 		const check = relationCheck(this.editor, shape)
@@ -201,12 +222,14 @@ export class ArchimateRelationUtil extends ShapeUtil {
 			n.start && h('g', { transform: `translate(${points[0].x} ${points[0].y}) rotate(${first + 180})` }, head(n.start, color)),
 			n.end && h('g', { transform: `translate(${end.x} ${end.y}) rotate(${last})` }, head(n.end, color)),
 			n.label && h('text', { ...labelNearEnd(points), fill: color, fontSize: 13, fontWeight: 'bold', fontFamily: 'Arial' }, n.label),
-			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y - 6, fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason)
+			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y - 6, fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason),
+			shape.props.name && !editing && nameLabel(shape, color)
 		)
 	}
 
 	component(shape) {
-		return h(SVGContainer, null, this.drawing(shape))
+		const editing = this.editor.getEditingShapeId() === shape.id
+		return h(Fragment, null, h(SVGContainer, null, this.drawing(shape, editing)), editing && nameEditor(this.editor, shape))
 	}
 
 	// Brukes ved eksport; uten denne klippes linjer og hoder.
