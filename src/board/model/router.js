@@ -64,18 +64,34 @@ const OVERLAP_COST = 4
 // Svak preferanse for å legge segmenter midt mellom endene (bare for å bryte uavgjort).
 const CENTER_COST = 0.0005
 
-/** Lengden et steg deler med segmenter som allerede er brukt av andre ruter. */
-function overlapWith(used, x1, y1, x2, y2) {
+/** Lengden et steg fra lo til hi deler med segmentene i `near` (de som ligger på samme linje). */
+function overlapAlong(near, lo, hi) {
 	let total = 0
-	const horizontal = Math.abs(y1 - y2) < EPS
-	const c = horizontal ? y1 : x1
-	const lo = horizontal ? Math.min(x1, x2) : Math.min(y1, y2)
-	const hi = horizontal ? Math.max(x1, x2) : Math.max(y1, y2)
-	for (const u of used) {
-		if ((u.orient === 'h') !== horizontal || Math.abs(u.c - c) > LANE / 2) continue
-		total += Math.max(0, Math.min(hi, u.hi) - Math.max(lo, u.lo))
-	}
+	for (const u of near) total += Math.max(0, Math.min(hi, u.hi) - Math.max(lo, u.lo))
 	return total
+}
+
+/**
+ * Brukte segmenter med retning `orient` gruppert etter rutenettlinje: liste k har segmentene
+ * som ligger innenfor en halv fil fra coords[k]. Gjøres én gang per søk, så hvert steg bare
+ * sjekkes mot segmentene på sin egen linje (før: mot alle, og det var det meste av tiden).
+ */
+function nearLines(used, orient, coords) {
+	const lists = coords.map(() => [])
+	for (const u of used) {
+		if (u.orient !== orient) continue
+		let lo = 0
+		let hi = coords.length
+		while (lo < hi) {
+			const m = (lo + hi) >> 1
+			if (coords[m] < u.c - LANE / 2 - EPS) lo = m + 1
+			else hi = m
+		}
+		for (let k = lo; k < coords.length && coords[k] <= u.c + LANE / 2 + EPS; k++) {
+			if (Math.abs(u.c - coords[k]) <= LANE / 2) lists[k].push(u)
+		}
+	}
+	return lists
 }
 
 /** Segmenter fra en ferdig rute, i formatet `used` forventer. */
@@ -112,6 +128,8 @@ export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 
 	const goalDir = dirIndex({ x: -endDir.x, y: -endDir.y })
 	if (d0 < 0 || goalDir < 0) return null
 
+	const rowUsed = nearLines(used, 'h', ys)
+	const colUsed = nearLines(used, 'v', xs)
 	const key = (i, j, d) => (i * ny + j) * 4 + d
 	const g = new Float64Array(nx * ny * 4).fill(Infinity)
 	const prev = new Int32Array(nx * ny * 4).fill(-1)
@@ -134,7 +152,11 @@ export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 
 			if (strictlyInside(obstacles, (xs[i] + xs[ni]) / 2, (ys[j] + ys[nj]) / 2)) continue
 			let step = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j])
 			step += CENTER_COST * step * (nj === j ? Math.abs(ys[j] - mid.y) : Math.abs(xs[i] - mid.x))
-			if (used.length) step += OVERLAP_COST * overlapWith(used, xs[i], ys[j], xs[ni], ys[nj])
+			if (used.length) {
+				step += OVERLAP_COST * (nj === j
+					? overlapAlong(rowUsed[j], Math.min(xs[i], xs[ni]), Math.max(xs[i], xs[ni]))
+					: overlapAlong(colUsed[i], Math.min(ys[j], ys[nj]), Math.max(ys[j], ys[nj])))
+			}
 			if (nd !== d) step += bendCost
 			if (isGoal && nd !== goalDir) step += bendCost
 			const k = key(ni, nj, nd)
