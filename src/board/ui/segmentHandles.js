@@ -5,11 +5,32 @@ import { createElement as h, useState } from 'react'
 import { RELATION_SHAPE, toPage } from '../shapes/relationShape.js'
 import { segments } from '../model/route.js'
 import { dragSegment, snapDelta } from '../model/manualRoute.js'
+import { nameBox } from '../shapes/relationName.js'
 
 const SIZE = 10
 const MIN_SCREEN_LEN = 24
 const BLUE = '#2f80ed'
 const SNAP_PX = 8
+
+// Ligger håndtaket under navnet (se nameHandle.js), flyttes det langs segmentet til like utenfor.
+function clearOfName(m, a, b, box) {
+	if (!box || m.x < box.l || m.x > box.r || m.y < box.t || m.y > box.b) return m
+	const horizontal = Math.abs(b.x - a.x) > Math.abs(b.y - a.y)
+	const [lo, hi] = horizontal ? [Math.min(a.x, b.x), Math.max(a.x, b.x)] : [Math.min(a.y, b.y), Math.max(a.y, b.y)]
+	const after = (horizontal ? box.r : box.b) + SIZE
+	const before = (horizontal ? box.l : box.t) - SIZE
+	const v = after <= hi ? after : before >= lo ? before : null
+	if (v === null) return m
+	return horizontal ? { x: v, y: m.y } : { x: m.x, y: v }
+}
+
+function nameRect(editor, rel) {
+	if (!rel.props.name) return null
+	const n = nameBox(rel)
+	const tl = editor.pageToViewport({ x: rel.x + n.x, y: rel.y + n.y })
+	const br = editor.pageToViewport({ x: rel.x + n.x + n.w, y: rel.y + n.y + n.h })
+	return { l: tl.x, t: tl.y, r: br.x, b: br.y }
+}
 
 function useSelectedRelation(editor) {
 	return useValue(
@@ -36,12 +57,13 @@ export function SegmentHandles() {
 	const page = (e) => editor.screenToPage({ x: e.clientX, y: e.clientY })
 	const vp = (p) => editor.pageToViewport(p)
 
+	const box = drag ? null : nameRect(editor, rel)
 	const handles = segments(pts).map((s, i) => {
 		if (s.orient === 'd') return null
 		const a = vp(s.p)
 		const b = vp(s.q)
 		if (Math.hypot(a.x - b.x, a.y - b.y) < MIN_SCREEN_LEN) return null
-		const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+		const m = clearOfName({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, a, b, box)
 		return h('div', {
 			key: i,
 			title: 'Dra for å flytte segmentet',

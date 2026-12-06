@@ -48,7 +48,7 @@ I hvert lerret med biblioteket finnes `globalThis.ArchiMate4`, som `/exec`-snipp
 - Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
 - Rutingpanelet nede til venstre (hold musepekeren over «Ruting: …»): bryter for automatisk ruting i dokumentet, og knapper for å rute auto-relasjonene eller alle relasjonene på nytt. Ctrl+Z angrer knappene. Med automatisk ruting rutes hele siden når du slipper et element, og bare relasjonene til elementet mens du drar. Uten beholder linjene formen, og bare endene følger med.
 - Marker en relasjon for å få håndtak midt på hvert segment. Dra for å flytte segmentet. «Auto-rute» tilbakestiller.
-- Dobbeltklikk på et element eller en relasjon for å gi det navn. Navnet på en relasjon står midt på det lengste segmentet og følger med når den rutes på nytt. Eksempel: `examples/fase1-prototype.tldraw`.
+- Dobbeltklikk på et element eller en relasjon for å gi det navn. Navnet på en relasjon står midt på det lengste segmentet og følger med når den rutes på nytt. Enter på en markert shape starter også redigering. Markér relasjonen og dra i teksten for å flytte den; den beholder plasseringen relativt til linjen, og «↺» flytter den tilbake. Eksempel: `examples/fase1-prototype.tldraw`.
 
 ## Struktur
 

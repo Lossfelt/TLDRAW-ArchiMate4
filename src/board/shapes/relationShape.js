@@ -26,7 +26,7 @@ export const REL_BINDING = 'archimate-rel'
 const INVALID = '#d40000'
 const JUMP_RADIUS = 5
 
-const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3, AddName: 4 })
+const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3, AddName: 4, AddNameOffset: 5 })
 const POINT = T.object({ x: T.number, y: T.number })
 
 /** Kilde- og mål-shape for en relasjon, eller null. */
@@ -104,6 +104,8 @@ export class ArchimateRelationUtil extends ShapeUtil {
 		strength: T.string,
 		directed: T.boolean,
 		name: T.string,
+		// Flytting av navnet, relativt til midten av lengste segment.
+		nameOffset: POINT,
 	}
 	static migrations = createShapePropsMigrationSequence({
 		sequence: [
@@ -154,13 +156,22 @@ export class ArchimateRelationUtil extends ShapeUtil {
 					delete props.name
 				},
 			},
+			{
+				id: versions.AddNameOffset,
+				up(props) {
+					props.nameOffset = { x: 0, y: 0 }
+				},
+				down(props) {
+					delete props.nameOffset
+				},
+			},
 		],
 	})
 
 	getDefaultProps() {
 		return {
 			relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [],
-			accessType: 'write', strength: '', directed: false, name: '',
+			accessType: 'write', strength: '', directed: false, name: '', nameOffset: { x: 0, y: 0 },
 		}
 	}
 

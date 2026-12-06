@@ -7,10 +7,17 @@ import { labelAnchor } from '../model/route.js'
 const NAME_FONT = 12
 const NAME_LINE = 14
 
+/** Midten av navnet (shape-koordinater): midt på lengste segment, pluss eventuell flytting. */
+export function nameAnchor(shape) {
+	const a = labelAnchor(shape.props.points)
+	const o = shape.props.nameOffset ?? { x: 0, y: 0 }
+	return { x: a.x + o.x, y: a.y + o.y }
+}
+
 /** Linjer, ankerpunkt og boks (shape-koordinater) for navnet. */
 export function nameBox(shape) {
 	const lines = shape.props.name.split('\n')
-	const a = labelAnchor(shape.props.points)
+	const a = nameAnchor(shape)
 	const w = Math.max(...lines.map((l) => l.length)) * NAME_FONT * 0.58 + 8
 	const hgt = lines.length * NAME_LINE + 4
 	return { lines, a, x: a.x - w / 2, y: a.y - hgt / 2, w, h: hgt }
@@ -31,7 +38,7 @@ export function nameLabel(shape, color) {
 
 /** Tekstfelt for navnet. Samme oppførsel som navnefeltet på elementene (se elementShape.js). */
 export function nameEditor(editor, shape) {
-	const a = labelAnchor(shape.props.points)
+	const a = nameAnchor(shape)
 	const done = () => {
 		editor.setEditingShape(null)
 		editor.setCurrentTool('select.idle')
