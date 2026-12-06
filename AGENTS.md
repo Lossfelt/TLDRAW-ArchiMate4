@@ -5,7 +5,7 @@ Les [README.md](README.md) for mål og arkitektur, og [TODO.md](TODO.md) for pla
 ## Kilder
 
 - ArchiMate-semantikk: bruk skillen `archimate4-semantics` (ArchiMate 4-spesifikasjonen, april 2026). Ikke gjett hvilke relasjoner som er gyldige.
-- Visuell referanse: skillen `archimate4-drawio-styles` og draw.io-forken i `C:\Repositories\drawio-desktop`
+- Visuell referanse: skillen `archimate4-drawio-styles` og [draw.io-forken](https://github.com/Lossfelt/drawio-desktop)
 - tldraw-API: https://tldraw.dev/docs. Sjekk versjon før du bruker API-er, siden de endres mellom major-versjoner.
 - Live canvas: skillen `tldraw-offline`
 

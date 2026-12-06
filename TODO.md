@@ -49,7 +49,7 @@ Kjente svakheter:
 - [ ] **Bruker:** prøv hurtigtasten i det daglige
 
 ## Fase 4: Skills
-- [x] Skill `archimate4-tldraw` (v0.10.0): grensesnittet `globalThis.ArchiMate4` i boardet (add, relate, nest, retype, choices, lint m.m., med samme validering som paletten), arbeidsflyt for å bygge og kontrollere diagrammer, og CLI for lint og Exchange Format. Installeres av `npm run setup`
+- [x] Skill `archimate4-tldraw` (v0.10.0): grensesnittet `globalThis.ArchiMate4` i boardet (add, relate, nest, retype, choices, lint m.m., med samme validering som paletten), arbeidsflyt for å bygge og kontrollere diagrammer, og CLI for lint og Exchange Format. Ligger i llm-config (flyttet 2026-12-06) og synkes derfra til alle maskiner
 - [x] ~~Utvid `tldraw-offline`~~: droppet. Den skillen eies og oppdateres av tldraw-appen, så endringer ville blitt overskrevet. ArchiMate-arbeidsflyten ligger i `archimate4-tldraw`, som viser til `tldraw-offline` for serverbruk
 - [ ] **Bruker:** prøv skillen i en ny sesjon, for eksempel «tegn applikasjonsarkitekturen for X i tldraw»
 

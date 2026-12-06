@@ -1,7 +1,7 @@
 # Oppsett per maskin (npm run setup):
 # - kopierer scripts og src til %LOCALAPPDATA%\TLDRAW-ArchiMate4, så repoet kan flyttes eller slettes
 # - lager snarveien «ArchiMate i tldraw» i Start-menyen, med hurtigtast
-# - installerer skillen archimate4-tldraw for Claude Code (~/.claude/skills) og Codex (~/.agents/skills)
+# Skillen archimate4-tldraw ligger i llm-config og installeres derfra.
 # Kjør på nytt etter en ny versjon av biblioteket.
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1 [-Hotkey 'Ctrl+Alt+A']
 param([string]$Hotkey = 'Ctrl+Alt+A')
@@ -31,12 +31,3 @@ if ($tldraw) { $lnk.IconLocation = "$tldraw,0" }
 $lnk.Save()
 Write-Output "Laget $lnkPath (hurtigtast $Hotkey)"
 
-$skillSrc = Join-Path $repo 'skills\archimate4-tldraw'
-foreach ($agentHome in (Join-Path $env:USERPROFILE '.claude'), (Join-Path $env:USERPROFILE '.agents')) {
-	if (-not (Test-Path $agentHome)) { continue }
-	$skill = Join-Path $agentHome 'skills\archimate4-tldraw'
-	if (Test-Path $skill) { Remove-Item $skill -Recurse -Force }
-	New-Item -ItemType Directory -Force (Split-Path $skill) | Out-Null
-	Copy-Item $skillSrc $skill -Recurse
-	Write-Output "Installerte skillen i $skill"
-}
