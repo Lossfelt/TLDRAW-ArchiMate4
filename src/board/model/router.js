@@ -128,6 +128,18 @@ export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 
 	const goalDir = dirIndex({ x: -endDir.x, y: -endDir.y })
 	if (d0 < 0 || goalDir < 0) return null
 
+	// Hindringstesten mellomlagres per punkt og per kant (0 = ukjent, 1 = fri, 2 = blokkert):
+	// samme punkt nås fra flere retninger, og testen går gjennom alle hindringene.
+	const nodeState = new Uint8Array(nx * ny)
+	const hEdge = new Uint8Array(nx * ny)
+	const vEdge = new Uint8Array(nx * ny)
+	const blockedAt = (arr, k, x, y) => {
+		if (!arr[k]) arr[k] = strictlyInside(obstacles, x, y) ? 2 : 1
+		return arr[k] === 2
+	}
+	const blockedNode = (i, j) => blockedAt(nodeState, i * ny + j, xs[i], ys[j])
+	const blockedEdge = (i, j, ni, nj) =>
+		blockedAt(nj === j ? hEdge : vEdge, Math.min(i, ni) * ny + Math.min(j, nj), (xs[i] + xs[ni]) / 2, (ys[j] + ys[nj]) / 2)
 	const rowUsed = nearLines(used, 'h', ys)
 	const colUsed = nearLines(used, 'v', xs)
 	const key = (i, j, d) => (i * ny + j) * 4 + d
@@ -148,8 +160,8 @@ export function gridRoute(start, startDir, end, endDir, obstacles, { bendCost = 
 			const nj = j + DIRS[nd].y
 			if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue
 			const isGoal = ni === i1 && nj === j1
-			if (!isGoal && strictlyInside(obstacles, xs[ni], ys[nj])) continue
-			if (strictlyInside(obstacles, (xs[i] + xs[ni]) / 2, (ys[j] + ys[nj]) / 2)) continue
+			if (!isGoal && blockedNode(ni, nj)) continue
+			if (blockedEdge(i, j, ni, nj)) continue
 			let step = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j])
 			step += CENTER_COST * step * (nj === j ? Math.abs(ys[j] - mid.y) : Math.abs(xs[i] - mid.x))
 			if (used.length) {

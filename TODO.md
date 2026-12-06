@@ -20,7 +20,7 @@
 Kjente svakheter:
 - Paletten ligger over canvas og kan dekke elementer (zoomToFit tar ikke hensyn til den)
 - Manuelle knekkpunkter ligger fast i sidekoordinater og følger ikke med når elementene flyttes (som i draw.io). Ruten tilpasser bare endene
-- Ruting av hele siden: 57 ms ved 50 relasjoner, 227 ms ved 100 og 1,1 s ved 200 (naboer, `scripts/bench-routing.mjs`). Lange relasjoner på tvers er mye dyrere (3,7 s ved 100). Avbøtet i v0.11.0: under dragning rutes bare elementets relasjoner, og automatisk ruting kan slås av. Søket (A*) er ikke profilert eller optimalisert
+- Ruting av hele siden etter optimalisering i v0.12.1 (før i parentes): 33 ms (57) ved 50 relasjoner, 92 ms (227) ved 100 og 330 ms (1 100) ved 200, med relasjoner mellom naboer (`scripts/bench-routing.mjs`). Lange relasjoner på tvers er fortsatt dyre: 0,8 s (3,7 s) ved 100 og 8 s (over 45 s) ved 200. Det som gjenstår, er hvor stor del av rutenettet søket går gjennom. Å begrense søket til området rundt endene ville hjulpet, men kan gi andre ruter. Avbøtet: under dragning rutes bare elementets relasjoner, og automatisk ruting kan slås av
 
 ## Fase 2: Full notasjon og draw.io-lignende redigering
 - [x] Shape-picker: forhåndsvisninger gruppert etter domene, søk, klikk eller dra inn (v0.2.0)
