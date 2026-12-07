@@ -1,5 +1,6 @@
 // Kjører når lerretet åpnes: ruting av relasjoner (routing.js), opprydding i nesting og
 // grensesnittet globalThis.ArchiMate4 for agenter og panelene.
+import { DefaultFontStyle } from 'tldraw'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
 import { createAgentApi } from './agentApi.js'
 import { startRouting } from './routing.js'
@@ -25,6 +26,10 @@ export default function ({ editor, signal, app }) {
 	const routing = host ? startRouting(editor, signal) : null
 
 	// Hvert lerret har sitt eget vindu, så én global per lerret.
+	// Tekst, notater og figurer fra tldraw får Sans i stedet for håndskriftsfonten «Draw».
+	// Velger brukeren en annen font, beholdes den.
+	if (editor.getStyleForNextShape(DefaultFontStyle) === 'draw') editor.setStyleForNextShapes(DefaultFontStyle, 'sans', { history: 'ignore' })
+
 	globalThis.ArchiMate4 = createAgentApi(editor, routing)
 	signal.addEventListener('abort', () => delete globalThis.ArchiMate4)
 	if (!host) return
