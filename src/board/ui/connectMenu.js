@@ -1,7 +1,8 @@
 // Menyer etter koblingsdragning: gyldige relasjoner, eller elementtype for nytt mål.
 import { stopEventPropagation } from 'tldraw'
 import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
-import { ELEMENT_TYPES, fillFor, defaultLayer } from '../model/elements.js'
+import { ELEMENT_TYPES, defaultLayer } from '../model/elements.js'
+import { ElementSymbol } from '../shapes/elementSymbol.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
 import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
@@ -17,7 +18,7 @@ const ITEM = { display: 'flex', justifyContent: 'space-between', gap: 8, padding
 const TITLE = { padding: '4px 8px', color: '#666', fontSize: 11 }
 const MARGIN = 8
 
-function item(key, label, hint, onClick, swatch, title) {
+function item(key, label, hint, onClick, mark, title) {
 	return h(
 		'div',
 		{
@@ -28,7 +29,7 @@ function item(key, label, hint, onClick, swatch, title) {
 			onMouseEnter: (e) => (e.currentTarget.style.background = '#eef4ff'),
 			onMouseLeave: (e) => (e.currentTarget.style.background = ''),
 		},
-		h('span', null, swatch && h('span', { style: { display: 'inline-block', width: 10, height: 10, marginRight: 6, border: '1px solid #000', background: swatch } }), label),
+		h('span', { style: { display: 'flex', alignItems: 'center', gap: 6 } }, mark, label),
 		hint && h('span', { style: { color: '#888', fontStyle: 'italic' } }, hint)
 	)
 }
@@ -69,7 +70,7 @@ function elementItems(editor, menu) {
 			return item(type, def.label, '', () => {
 				const id = addElement(editor, type, menu.page, layer)
 				menuAtom.set({ kind: 'relation', x: menu.x, y: menu.y, sourceId: source.id, targetId: id })
-			}, fillFor(type, layer), tooltip(def.label, ELEMENT_INFO[type]))
+			}, h(ElementSymbol, { elementType: type, layer }), tooltip(def.label, ELEMENT_INFO[type]))
 		}),
 	]
 }
