@@ -71,3 +71,13 @@ test('alle elementtyper, junctions og relasjonstyper har beskrivelse', async () 
 	for (const t of [...Object.keys(ELEMENT_TYPES), ...Object.keys(JUNCTION_TYPES)]) assert.ok(ELEMENT_INFO[t]?.length > 20, t)
 	for (const t of RELATION_TYPES) assert.ok(RELATION_INFO[t]?.length > 20, t)
 })
+
+test('fanen på Grouping vokser med navnet', async () => {
+	const { groupingTab } = await import('../src/board/model/outlines.js')
+	assert.deepEqual(groupingTab(400, 200, 'Grouping'), { tw: 140, th: 20 })
+	const wide = groupingTab(400, 200, 'Integrasjonsplattform for lab og fagsystemer')
+	assert.ok(wide.tw > 300 && wide.tw <= 400 && wide.th === 20)
+	const tall = groupingTab(200, 200, 'Integrasjonsplattform for lab og fagsystemer')
+	assert.ok(tall.tw === 200 && tall.th > 30)
+	assert.equal(groupingTab(200, 30, 'a '.repeat(200)).th, 30)
+})

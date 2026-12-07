@@ -8,7 +8,40 @@ const CONTAINER_LABEL = 20
 export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping', 'junction']
 
 const objectBand = (h) => Math.min(16, h * 0.25)
-const groupingTab = (w, h) => ({ tw: Math.min(w * 0.6, 140), th: Math.min(20, h * 0.4) })
+
+// Fanen på Grouping vokser med navnet: først i bredden (opp til hele elementet),
+// så i høyden med flere linjer. Tekstbredden anslås (fet Arial 13 px), litt i overkant.
+const TAB_CHAR = 13 * 0.62
+const TAB_LINE = 13 * 1.2
+const TAB_PAD = 12
+
+/** Antall linjer teksten brytes til innenfor width (ord først, lange ord deles). */
+export function lineCount(text, width) {
+	const max = Math.max(1, Math.floor(width / TAB_CHAR))
+	let n = 0
+	for (const para of text.split('\n')) {
+		let len = 0
+		n++
+		for (const word of para.split(/\s+/).filter(Boolean)) {
+			const need = len ? len + 1 + word.length : word.length
+			if (need <= max) len = need
+			else if (word.length <= max) (n++, (len = word.length))
+			else {
+				n += Math.ceil((len ? len + 1 + word.length : word.length) / max) - 1
+				len = word.length % max || max
+			}
+		}
+	}
+	return n
+}
+
+export function groupingTab(w, h, label = '') {
+	const longest = Math.max(0, ...label.split('\n').map((l) => l.length))
+	const tw = Math.min(w, Math.max(Math.min(w * 0.6, 140), longest * TAB_CHAR + TAB_PAD))
+	const n = lineCount(label, tw - TAB_PAD)
+	const th = n <= 1 ? Math.min(20, h * 0.4) : 20 + (n - 1) * TAB_LINE
+	return { tw, th: Math.min(h, th) }
+}
 const wave = (h) => Math.min(10, h * 0.15)
 
 // Sky i en 100x60-boks, skalert til w x h.
@@ -26,7 +59,7 @@ function cloud(w, h) {
 }
 
 /** Ytre omriss som SVG-sti. */
-export function outlinePath(kind, w, h) {
+export function outlinePath(kind, w, h, label = '') {
 	switch (kind) {
 		case 'rounded': {
 			const k = Math.min(ROUND, w / 2, h / 2)
@@ -46,7 +79,7 @@ export function outlinePath(kind, w, h) {
 			return `M0 0H${w}V${r(h - k)}C${r(w * 0.75)} ${r(h - 3 * k)} ${r(w * 0.25)} ${r(h + k)} 0 ${r(h - k)}Z`
 		}
 		case 'grouping': {
-			const { tw, th } = groupingTab(w, h)
+			const { tw, th } = groupingTab(w, h, label)
 			return `M0 0H${r(tw)}V${r(th)}H${w}V${h}H0Z`
 		}
 		default:
@@ -55,11 +88,11 @@ export function outlinePath(kind, w, h) {
 }
 
 /** Indre linjer (topplinje i objekt, fane i produkt og grouping), eller null. */
-export function innerPath(kind, w, h) {
+export function innerPath(kind, w, h, label = '') {
 	if (kind === 'object') return `M0 ${r(objectBand(h))}H${w}`
 	if (kind === 'product') return `M0 ${r(objectBand(h))}H${r(w / 2)}V0`
 	if (kind === 'grouping') {
-		const { tw, th } = groupingTab(w, h)
+		const { tw, th } = groupingTab(w, h, label)
 		return `M0 ${r(th)}H${r(tw)}`
 	}
 	return null
@@ -69,7 +102,7 @@ export function innerPath(kind, w, h) {
  * Hvor navnet står: innrykk fra kantene (px) og justering.
  * align 'center' = midt i boksen, 'top-left' = i fanen (grouping).
  */
-export function labelBox(kind, w, h, hasIcon, container = false) {
+export function labelBox(kind, w, h, hasIcon, container = false, label = '') {
 	const side = hasIcon ? 26 : 6
 	// Elementer med nestede barn har navnet øverst, så barna ikke dekker det.
 	if (container && kind !== 'grouping' && kind !== 'junction') {
@@ -80,8 +113,10 @@ export function labelBox(kind, w, h, hasIcon, container = false) {
 		case 'object':
 		case 'product':
 			return { top: objectBand(h) + 2, right: 6, bottom: 4, left: 6, align: 'center' }
-		case 'grouping':
-			return { top: 0, right: w - groupingTab(w, h).tw, bottom: h - groupingTab(w, h).th, left: 6, align: 'top-left' }
+		case 'grouping': {
+			const tab = groupingTab(w, h, label)
+			return { top: 0, right: w - tab.tw, bottom: h - tab.th, left: 6, align: 'top-left' }
+		}
 		case 'junction':
 			return { top: h + 2, right: -60, bottom: -20, left: -60, align: 'below' }
 		case 'ellipse':

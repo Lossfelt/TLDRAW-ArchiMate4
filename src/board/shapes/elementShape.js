@@ -25,8 +25,8 @@ const versions = createShapePropsMigrationIds(ELEMENT_SHAPE, { AddLayer: 1 })
 
 const FONT = { family: 'Arial, sans-serif', size: 13 }
 
-function labelStyle(kind, w, h, hasIcon, container) {
-	const b = labelBox(kind, w, h, hasIcon, container)
+function labelStyle(kind, w, h, hasIcon, container, label) {
+	const b = labelBox(kind, w, h, hasIcon, container, label)
 	const topLeft = b.align === 'top-left'
 	return {
 		position: 'absolute', left: b.left, top: b.top, right: b.right, bottom: b.bottom,
@@ -132,8 +132,8 @@ export class ArchimateElementUtil extends ShapeUtil {
 		return h(
 			HTMLContainer,
 			{ style: { position: 'relative', width: w, height, overflow: 'visible' }, title: def?.label ?? elementType },
-			h(ElementSvg, { elementType, layer, w, h: height }),
-			h('div', { style: labelStyle(kind, w, height, !!def?.icon, this.hasChildren(shape)) }, editing ? this.nameEditor(shape) : labelText(shape.props)),
+			h(ElementSvg, { elementType, layer, w, h: height, label: labelText(shape.props) }),
+			h('div', { style: labelStyle(kind, w, height, !!def?.icon, this.hasChildren(shape), labelText(shape.props)) }, editing ? this.nameEditor(shape) : labelText(shape.props)),
 			this.nestingMarker(shape)
 		)
 	}
@@ -157,9 +157,10 @@ export class ArchimateElementUtil extends ShapeUtil {
 		const { elementType, layer, w, h: height } = shape.props
 		const def = typeDef(elementType)
 		const kind = def?.outline ?? 'rect'
-		const b = labelBox(kind, w, height, !!def?.icon, this.hasChildren(shape))
-		const topLeft = b.align === 'top-left'
 		const label = labelText(shape.props)
+		const b = labelBox(kind, w, height, !!def?.icon, this.hasChildren(shape), label)
+		const topLeft = b.align === 'top-left'
+
 		const lines = label ? wrap(label, w - b.left - b.right) : []
 		const lh = FONT.size * 1.2
 		const cx = topLeft ? b.left : b.left + (w - b.left - b.right) / 2
@@ -169,7 +170,7 @@ export class ArchimateElementUtil extends ShapeUtil {
 			{ fontFamily: FONT.family, fontSize: FONT.size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
 			...lines.map((l, i) => h('tspan', { key: i, x: cx, y: cy + i * lh }, l))
 		)
-		return h('g', null, ...elementParts(elementType, layer, w, height), text)
+		return h('g', null, ...elementParts(elementType, layer, w, height, label), text)
 	}
 
 	// Ingen onBlur: et ekte dobbeltklikk flytter fokus til canvas etter at feltet er
@@ -215,7 +216,7 @@ export class ArchimateElementUtil extends ShapeUtil {
 
 	getIndicatorPath(shape) {
 		const kind = typeDef(shape.props.elementType)?.outline ?? 'rect'
-		return new Path2D(outlinePath(kind, shape.props.w, shape.props.h))
+		return new Path2D(outlinePath(kind, shape.props.w, shape.props.h, labelText(shape.props)))
 	}
 
 	// Nestede barn skal ligge i ro på siden mens forelderen endrer størrelse. Barnas

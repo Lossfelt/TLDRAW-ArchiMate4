@@ -38,6 +38,7 @@ Kjente svakheter:
 - [x] Valg mellom rett og ortogonal linje per relasjon i panelet (v0.7.0). Rette linjer har ikke hopp
 - [x] Nesting med semantisk tolkning: slipp et element inni et annet og velg blant gyldige relasjoner fra forelder til barn. Relasjonen lagres i barnets `meta.nesting` og valideres mot B.5. Klikk utenfor menyen eller «Ta ut» fjerner nestingen, og elementer uten gyldig nesting-relasjon får rød markør. Ruter til nestede elementer går gjennom forelderen (v0.8.0). Ved resize ligger barna i ro, og forelderen kan ikke bli mindre enn barna (v0.8.1)
 - [x] Navn på relasjoner (dobbeltklikk eller Enter), med Exchange-støtte (v0.13.0). Navnet kan dras til en annen plass og beholder den relativt til linjen; «↺» flytter det tilbake (v0.14.0)
+- [x] Fanen på Grouping vokser med navnet, først i bredden og så i høyden, så hele navnet vises (v0.14.1)
 
 ## Fase 3: Verktøy
 - [x] Lint-script (CLI) mot `.tldraw` og `.tldr`: `npm run lint -- <fil>`. Sjekker relasjoner (B.5), junction-kjeder, nesting, ukjente typer, navn, duplikater og løse bindinger. Exit-kode 1 ved feil
