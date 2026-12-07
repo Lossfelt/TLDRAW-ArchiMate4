@@ -41,6 +41,7 @@ Kjente svakheter:
 - [x] Fanen på Grouping vokser med navnet, først i bredden og så i høyden, så hele navnet vises (v0.14.1)
 - [x] Tekst, notater og figurer fra tldraw får Sans som standardfont i stedet for «Draw» (v0.15.0)
 - [x] Koblingsmenyen viser elementets symbol (ikon på flis i domenefargen, eller miniatyr av formen) i stedet for en fargerute (v0.15.1)
+- [x] Valg av lag (Common, Business, Application, Technology) i panelet for markerte Common-elementer. De arver fortsatt laget til kilden fra koblingsmenyen. Nesting vises i samme panel (v0.16.0)
 
 ## Fase 3: Verktøy
 - [x] Lint-script (CLI) mot `.tldraw` og `.tldr`: `npm run lint -- <fil>`. Sjekker relasjoner (B.5), junction-kjeder, nesting, ukjente typer, navn, duplikater og løse bindinger. Exit-kode 1 ved feil

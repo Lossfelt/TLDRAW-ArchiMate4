@@ -3,24 +3,21 @@
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h } from 'react'
 import { RELATION_SHAPE, relationCheck, endpoints } from '../shapes/relationShape.js'
-import { relationChoicesFor, changeRelation, nestingChoicesFor, setNesting, unnest } from '../actions.js'
-import { ELEMENT_SHAPE } from '../shapes/elementShape.js'
-import { nestingStatus } from '../model/nesting.js'
-import TABLE from '../model/relationships.js'
+import { relationChoicesFor, changeRelation } from '../actions.js'
 import { ACCESS_TYPES, ACCESS_LABEL, INFLUENCE_STRENGTHS } from '../model/notation.js'
 import { RELATION_INFO, tooltip } from '../model/descriptions.js'
 
-const PANEL = {
+export const PANEL = {
 	// Under vinduets dra-område i tldraw Desktop (40 px), som ellers fanger klikkene.
 	position: 'absolute', top: 48, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center',
 	flexDirection: 'column', gap: 4, background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: '5px 10px', fontFamily: 'Arial, sans-serif',
 	fontSize: 12, pointerEvents: 'all', boxShadow: '0 1px 4px rgba(0,0,0,.15)', maxWidth: 'calc(100% - 480px)',
 }
-const ROW = { display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }
-const LABEL = { color: '#666', fontSize: 11, marginRight: 2 }
-const STATUS = { direct: ['direkte', '#2a7a2a'], derived: ['utledet', '#8a5a00'], invalid: ['ugyldig', '#d40000'], unknown: ['ukjent', '#666'] }
+export const ROW = { display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }
+export const LABEL = { color: '#666', fontSize: 11, marginRight: 2 }
+export const STATUS = { direct: ['direkte', '#2a7a2a'], derived: ['utledet', '#8a5a00'], invalid: ['ugyldig', '#d40000'], unknown: ['ukjent', '#666'] }
 
-function button(key, label, active, onClick, title) {
+export function button(key, label, active, onClick, title) {
 	return h(
 		'button',
 		{
@@ -123,50 +120,5 @@ export function RelationPanel() {
 			...routeControls(editor, rel)
 		),
 		...typeControls(editor, rel)
-	)
-}
-
-const NEST_STATUS = { ...STATUS, missing: ['mangler relasjon', '#d40000'] }
-
-/** Panel for et markert element som ligger nestet i et annet: vis og bytt nesting-relasjonen. */
-export function NestingPanel() {
-	const editor = useEditor()
-	const child = useValue(
-		'archimate.panelNested',
-		() => {
-			const s = editor.getOnlySelectedShape()
-			if (s?.type !== ELEMENT_SHAPE) return null
-			return editor.getShape(s.parentId)?.type === ELEMENT_SHAPE ? s : null
-		},
-		[editor]
-	)
-	if (!child) return null
-	const parent = editor.getShape(child.parentId)
-	const current = child.meta?.nesting?.relType
-	const status = nestingStatus(TABLE, parent.props.elementType, child.props.elementType, child.meta?.nesting)
-	const [label, color] = NEST_STATUS[status] ?? STATUS.unknown
-	const name = (s) => s.props.name || s.props.elementType
-	const choices = nestingChoicesFor(editor, parent.id, [child.id])
-	return h(
-		'div',
-		{ style: PANEL, onPointerDown: stopEventPropagation, onWheel: stopEventPropagation },
-		h('div', { style: ROW },
-			h('b', null, 'Nesting'),
-			current && h('span', { title: tooltip(current, RELATION_INFO[current]) }, current),
-			h('span', { style: { color } }, label)
-		),
-		h('div', { style: ROW },
-			h('span', { style: LABEL }, `${name(parent)} → ${name(child)}:`),
-			...choices.map((c) =>
-				button(c.relType, c.relType, c.relType === current, () => {
-					editor.markHistoryStoppingPoint('archimate-nesting')
-					setNesting(editor, [child.id], c.relType)
-				}, tooltip(c.relType + (c.status === 'derived' ? ' (utledet)' : ''), RELATION_INFO[c.relType]))
-			),
-			button('out', 'Ta ut', false, () => {
-				editor.markHistoryStoppingPoint('archimate-unnest')
-				unnest(editor, [child.id])
-			}, 'Flytt elementet ut av forelderen og fjern nesting-relasjonen')
-		)
 	)
 }

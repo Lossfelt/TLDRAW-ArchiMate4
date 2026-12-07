@@ -6,7 +6,8 @@ import { ArchimateRelationTool } from './tools/relationTool.js'
 import { Palette } from './ui/palette.js'
 import { Connector } from './ui/connector.js'
 import { SegmentHandles } from './ui/segmentHandles.js'
-import { RelationPanel, NestingPanel } from './ui/relationPanel.js'
+import { RelationPanel } from './ui/relationPanel.js'
+import { ElementPanel } from './ui/elementPanel.js'
 import { NestingWatcher } from './ui/nesting.js'
 import { RoutingPanel } from './ui/routingPanel.js'
 import { NameHandle } from './ui/nameHandle.js'
@@ -20,7 +21,7 @@ export default function ({ config }) {
 	const Prev = config.components?.InFrontOfTheCanvas
 	config.components = {
 		...config.components,
-		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(SegmentHandles), h(NameHandle), h(RelationPanel), h(NestingPanel), h(NestingWatcher), h(Connector), h(Palette), h(RoutingPanel)),
+		InFrontOfTheCanvas: () => h(Fragment, null, Prev ? h(Prev) : null, h(SegmentHandles), h(NameHandle), h(RelationPanel), h(ElementPanel), h(NestingWatcher), h(Connector), h(Palette), h(RoutingPanel)),
 	}
 	return config
 }

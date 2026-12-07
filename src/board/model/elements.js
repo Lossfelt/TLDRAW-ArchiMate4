@@ -90,6 +90,9 @@ export const typeDef = (type) => ELEMENT_TYPES[type] ?? JUNCTION_DEFS[type]
 // Grouping og Location hører ikke til et bestemt lag.
 const LAYERLESS = new Set(['Grouping', 'Location'])
 
+/** Common-elementer (unntatt Grouping og Location) kan høre til et lag, som gir fargen. */
+export const hasLayerChoice = (elementType) => ELEMENT_TYPES[elementType]?.domain === 'common' && !LAYERLESS.has(elementType)
+
 // Common-elementer arver farge fra laget de brukes i (props.layer).
 export function fillFor(elementType, layer) {
 	if (elementType === 'Grouping') return 'none'
