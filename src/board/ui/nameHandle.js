@@ -3,6 +3,7 @@
 // Dobbeltklikk redigerer navnet; «↺» flytter det tilbake.
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState } from 'react'
+import { forwardWheel } from './wheel.js'
 import { RELATION_SHAPE } from '../shapes/relationShape.js'
 import { nameBox } from '../shapes/relationName.js'
 
@@ -57,6 +58,7 @@ export function NameHandle() {
 			setOffset({ x: snap(drag.base.x + p.x - drag.start.x, tol), y: snap(drag.base.y + p.y - drag.start.y, tol) })
 		},
 		onPointerUp: () => setDrag(null),
+		onWheel: forwardWheel(editor),
 		onDoubleClick: (e) => {
 			stopEventPropagation(e)
 			editor.setEditingShape(rel.id)

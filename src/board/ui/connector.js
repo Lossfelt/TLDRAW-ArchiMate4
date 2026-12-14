@@ -2,6 +2,7 @@
 // eller på tomt canvas (velg nytt element, deretter relasjon).
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState, useEffect } from 'react'
+import { forwardWheel } from './wheel.js'
 import { ELEMENT_SHAPE } from '../shapes/elementShape.js'
 import { menuAtom } from '../state.js'
 import { ConnectMenu } from './connectMenu.js'
@@ -94,6 +95,7 @@ export function Connector() {
 				key,
 				title: 'Dra for å koble',
 				onPointerDown: onDown,
+				onWheel: forwardWheel(editor),
 				onPointerMove: onMove,
 				onPointerUp: onUp,
 				onPointerEnter: () => setHeld(rect),

@@ -2,6 +2,7 @@
 // Knappen «Auto-rute» fjerner manuelle knekkpunkter.
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState } from 'react'
+import { forwardWheel } from './wheel.js'
 import { RELATION_SHAPE, toPage } from '../shapes/relationShape.js'
 import { segments } from '../model/route.js'
 import { dragSegment, snapDelta } from '../model/manualRoute.js'
@@ -84,6 +85,7 @@ export function SegmentHandles() {
 				if (waypoints) editor.updateShape({ id: drag.id, type: RELATION_SHAPE, props: { waypoints } })
 			},
 			onPointerUp: () => setDrag(null),
+			onWheel: forwardWheel(editor),
 			style: {
 				position: 'absolute', left: m.x - SIZE / 2, top: m.y - SIZE / 2, width: SIZE, height: SIZE,
 				background: '#fff', border: `2px solid ${BLUE}`, boxSizing: 'border-box', pointerEvents: 'all',
