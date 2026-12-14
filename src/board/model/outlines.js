@@ -3,7 +3,6 @@
 const r = (v) => Math.round(v * 100) / 100
 const ROUND = 10
 const OCT = 10
-const CONTAINER_LABEL = 20
 
 export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping', 'junction']
 
@@ -107,7 +106,7 @@ export function labelBox(kind, w, h, hasIcon, container = false, label = '') {
 	// Elementer med nestede barn har navnet øverst, så barna ikke dekker det.
 	if (container && kind !== 'grouping' && kind !== 'junction') {
 		const top = kind === 'object' || kind === 'product' ? objectBand(h) + 2 : 4
-		return { top, right: side, bottom: Math.max(0, h - top - CONTAINER_LABEL), left: 6, align: 'top' }
+		return { top, right: side, bottom: 4, left: 6, align: 'top' }
 	}
 	switch (kind) {
 		case 'object':

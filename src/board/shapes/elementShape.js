@@ -30,9 +30,9 @@ function labelStyle(kind, w, h, hasIcon, container, label) {
 	const topLeft = b.align === 'top-left'
 	return {
 		position: 'absolute', left: b.left, top: b.top, right: b.right, bottom: b.bottom,
-		display: 'flex', alignItems: b.align === 'below' ? 'flex-start' : 'center', justifyContent: topLeft ? 'flex-start' : 'center',
+		display: 'flex', alignItems: b.align === 'below' || b.align === 'top' ? 'flex-start' : 'center', justifyContent: topLeft ? 'flex-start' : 'center',
 		textAlign: topLeft ? 'left' : 'center', fontFamily: FONT.family, fontSize: b.align === 'below' ? 11 : FONT.size,
-		fontWeight: topLeft ? 'bold' : 'normal', overflow: 'hidden', lineHeight: 1.2, overflowWrap: 'anywhere',
+		fontWeight: topLeft ? 'bold' : 'normal', overflow: 'hidden', lineHeight: 1.2, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap',
 	}
 }
 
@@ -43,13 +43,18 @@ function labelText({ elementType, name }) {
 }
 
 // Grov tekstbryting for eksport: SVG har ingen automatisk linjebryting.
+// Linjeskift i navnet (Shift+Enter) beholdes.
 function wrap(text, width) {
 	const max = Math.max(4, Math.floor(width / (FONT.size * 0.55)))
 	const lines = []
-	for (const word of text.split(/\s+/)) {
-		const last = lines.at(-1)
-		if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word
-		else lines.push(word)
+	for (const para of text.split('\n')) {
+		const start = lines.length
+		for (const word of para.split(/\s+/).filter(Boolean)) {
+			const last = lines.length > start ? lines.at(-1) : undefined
+			if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word
+			else lines.push(word)
+		}
+		if (lines.length === start) lines.push('')
 	}
 	return lines
 }
@@ -164,7 +169,7 @@ export class ArchimateElementUtil extends ShapeUtil {
 		const lines = label ? wrap(label, w - b.left - b.right) : []
 		const lh = FONT.size * 1.2
 		const cx = topLeft ? b.left : b.left + (w - b.left - b.right) / 2
-		const cy = b.align === 'below' ? b.top + lh / 2 : b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
+		const cy = b.align === 'below' || b.align === 'top' ? b.top + lh / 2 : b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
 		const text = h(
 			'text',
 			{ fontFamily: FONT.family, fontSize: FONT.size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
