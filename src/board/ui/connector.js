@@ -56,7 +56,17 @@ export function Connector() {
 		const t = setTimeout(() => setSticky(null), GRACE_MS)
 		return () => clearTimeout(t)
 	}, [key])
-	const rect = drag?.rect ?? held ?? target ?? sticky
+	// Hold fast i elementet, ikke skjermposisjonen: regn ut plasseringen på nytt når
+	// kameraet endres (scrolling og zoom), ellers blir håndtakene stående igjen.
+	const rectId = (drag?.rect ?? held ?? target ?? sticky)?.id
+	const rect = useValue(
+		'archimate.connectRect',
+		() => {
+			const s = rectId && editor.getShape(rectId)
+			return s ? viewportRect(editor, s) : null
+		},
+		[editor, rectId]
+	)
 
 	const toViewport = (e) => editor.pageToViewport(editor.screenToPage({ x: e.clientX, y: e.clientY }))
 	const onDown = (e) => {
@@ -75,7 +85,7 @@ export function Connector() {
 		if (!drag) return
 		const page = editor.screenToPage({ x: e.clientX, y: e.clientY })
 		const to = toViewport(e)
-		const source = drag.rect
+		const source = rect ?? drag.rect
 		setDrag(null)
 		setHeld(null)
 		const hit = elementAt(editor, page, source.id)
@@ -110,10 +120,11 @@ export function Connector() {
 
 	const line =
 		drag &&
+		rect &&
 		h(
 			'svg',
 			{ style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible' } },
-			h('line', { x1: drag.rect.x + drag.rect.w / 2, y1: drag.rect.y + drag.rect.h / 2, x2: drag.to.x, y2: drag.to.y, stroke: BLUE, strokeWidth: 2, strokeDasharray: '6 4' }),
+			h('line', { x1: rect.x + rect.w / 2, y1: rect.y + rect.h / 2, x2: drag.to.x, y2: drag.to.y, stroke: BLUE, strokeWidth: 2, strokeDasharray: '6 4' }),
 			drag.hover && h('rect', { x: drag.hover.x - 3, y: drag.hover.y - 3, width: drag.hover.w + 6, height: drag.hover.h + 6, fill: 'none', stroke: BLUE, strokeWidth: 2 })
 		)
 
