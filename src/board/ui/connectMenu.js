@@ -1,7 +1,7 @@
 // Menyer etter koblingsdragning: gyldige relasjoner, eller elementtype for nytt mål.
 import { stopEventPropagation } from 'tldraw'
 import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
-import { ELEMENT_TYPES, defaultLayer } from '../model/elements.js'
+import { ELEMENT_TYPES, defaultLayer, shapeLabel } from '../model/elements.js'
 import { ElementSymbol } from '../shapes/elementSymbol.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
 import { NOTE, NOTE_DEF } from '../model/note.js'
@@ -40,7 +40,7 @@ function relationItems(editor, menu) {
 	const target = editor.getShape(menu.targetId)
 	if (!source || !target) return [h('div', { key: 'x', style: TITLE }, 'Elementet finnes ikke lenger')]
 	// Vis gyldige relasjoner i begge retninger: dragningen bestemmer bare standardretningen.
-	const name = (s) => s.props.name || s.props.elementType
+	const name = shapeLabel
 	const section = (from, to, key) => {
 		const choices = relationChoicesFor(editor, from, to)
 		return [

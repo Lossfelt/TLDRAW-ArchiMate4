@@ -1,6 +1,7 @@
 // Egenskaper for valgt relasjon, øverst på canvas: type, gyldighet og varianter
 // (access-retning, influence-styrke, rettet association).
 import { useEditor, useValue, stopEventPropagation } from 'tldraw'
+import { shapeLabel } from '../model/elements.js'
 import { createElement as h } from 'react'
 import { RELATION_SHAPE, relationCheck, endpoints } from '../shapes/relationShape.js'
 import { relationChoicesFor, changeRelation } from '../actions.js'
@@ -75,7 +76,7 @@ function typeControls(editor, rel) {
 	const { source, target } = ends
 	const fwd = relationChoicesFor(editor, source, target, rel.id)
 	const back = relationChoicesFor(editor, target, source, rel.id)
-	const name = (s) => s.props.name || s.props.elementType
+	const name = shapeLabel
 	const hint = (c) => (c.status === 'derived' ? ' (utledet)' : '')
 	const rows = [
 		h('div', { key: 'f', style: ROW },

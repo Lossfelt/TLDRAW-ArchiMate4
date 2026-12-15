@@ -192,14 +192,17 @@ export class ArchimateElementUtil extends ShapeUtil {
 			setTimeout(() => {
 				el.focus()
 				el.select()
+				this.growToFit(shape.id, el)
 			}, 30)
 		}
 		return h('textarea', {
 			ref: focus,
 			defaultValue: shape.props.name,
 			onPointerDown: stopEventPropagation,
-			onChange: (e) =>
-				this.editor.updateShape({ id: shape.id, type: shape.type, props: { name: e.currentTarget.value } }),
+			onChange: (e) => {
+				this.editor.updateShape({ id: shape.id, type: shape.type, props: { name: e.currentTarget.value } })
+				this.growToFit(shape.id, e.currentTarget)
+			},
 			onKeyDown: (e) => {
 				if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) {
 					e.preventDefault()
@@ -218,6 +221,16 @@ export class ArchimateElementUtil extends ShapeUtil {
 				outline: 'none',
 			},
 		})
+	}
+
+	// Elementet vokser nedover når teksten ikke får plass mens den skrives. Det krymper
+	// aldri av seg selv, så brukeren kan justere størrelsen etterpå.
+	growToFit(id, el) {
+		const shape = this.editor.getShape(id)
+		const outline = typeDef(shape?.props.elementType)?.outline
+		if (!shape || outline === 'junction' || outline === 'grouping') return
+		const extra = el.scrollHeight - el.clientHeight
+		if (extra > 1) this.editor.updateShape({ id, type: shape.type, props: { h: Math.ceil(shape.props.h + extra) } })
 	}
 
 	getIndicatorPath(shape) {

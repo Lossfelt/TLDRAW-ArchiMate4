@@ -4,7 +4,7 @@ ArchiMate 4-diagrammer i [tldraw Desktop](https://tldraw.dev): riktige elementer
 
 Prosjektet er et alternativ og et supplement til [draw.io-forken](https://github.com/Lossfelt/drawio-desktop) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: v0.17.1, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
+Status: v0.17.2, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
 
 ## Kom i gang
 

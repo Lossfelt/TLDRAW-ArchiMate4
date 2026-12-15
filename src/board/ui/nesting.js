@@ -1,6 +1,7 @@
 // Nesting i UI: åpner relasjonsmenyen når et element er sluppet inni et annet,
 // og lager menyvalgene (gyldige relasjoner fra forelder til barn, eller ta ut igjen).
 import { useEditor, useValue } from 'tldraw'
+import { shapeLabel } from '../model/elements.js'
 import { createElement as h, useEffect } from 'react'
 import { menuAtom, pendingNestAtom, say } from '../state.js'
 import { nestingChoicesFor, setNesting, unnest } from '../actions.js'
@@ -28,7 +29,7 @@ export function nestingItems(editor, menu, { item, TITLE }) {
 	const parent = editor.getShape(menu.parentId)
 	const kids = menu.childIds.map((id) => editor.getShape(id)).filter(Boolean)
 	if (!parent || !kids.length) return [h('div', { key: 'x', style: TITLE }, 'Elementet finnes ikke lenger')]
-	const name = (s) => s.props.name || s.props.elementType
+	const name = shapeLabel
 	const what = kids.length === 1 ? name(kids[0]) : `${kids.length} elementer`
 	const choices = nestingChoicesFor(editor, menu.parentId, menu.childIds)
 	const done = (fn) => () => {

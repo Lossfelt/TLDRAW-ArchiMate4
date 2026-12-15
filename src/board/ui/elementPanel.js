@@ -5,7 +5,7 @@ import { createElement as h } from 'react'
 import { ELEMENT_SHAPE } from '../shapes/elementShape.js'
 import { nestingChoicesFor, setNesting, unnest } from '../actions.js'
 import { nestingStatus } from '../model/nesting.js'
-import { hasLayerChoice, LAYER_FILL } from '../model/elements.js'
+import { hasLayerChoice, LAYER_FILL, shapeLabel } from '../model/elements.js'
 import TABLE from '../model/relationships.js'
 import { RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { PANEL, ROW, LABEL, STATUS, button } from './relationPanel.js'
@@ -29,7 +29,7 @@ function layerRow(editor, el) {
 	}
 	const swatch = (layer) => h('span', { style: { display: 'inline-block', width: 8, height: 8, marginRight: 4, border: '1px solid #888', background: LAYER_FILL[layer] } })
 	return h('div', { key: 'layer', style: ROW },
-		h('span', { style: LABEL }, `${el.props.name || el.props.elementType}, lag:`),
+		h('span', { style: LABEL }, `${shapeLabel(el)}, lag:`),
 		...choices.map(([layer, label, title]) => button(layer, h('span', null, swatch(layer), label), layer === current, () => choose(layer), title))
 	)
 }
@@ -59,7 +59,7 @@ function nestingRows(editor, child) {
 	const current = child.meta?.nesting?.relType
 	const status = nestingStatus(TABLE, parent.props.elementType, child.props.elementType, child.meta?.nesting)
 	const [label, color] = NEST_STATUS[status] ?? STATUS.unknown
-	const name = (s) => s.props.name || s.props.elementType
+	const name = shapeLabel
 	const choices = nestingChoicesFor(editor, parent.id, [child.id])
 	return [
 		h('div', { key: 'nt', style: ROW },

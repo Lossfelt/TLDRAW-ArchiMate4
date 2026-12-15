@@ -106,6 +106,23 @@ export function fillFor(elementType, layer) {
 }
 
 // Standardlag når et element opprettes.
+/**
+ * Kort visningsnavn til paneler og menyer: første linje, eller første setning hvis
+ * den er kort nok, ellers avkortet ved et ordskille med «…».
+ */
+export function shortName(name, max = 40) {
+	const first = (name || '').split('\n')[0].trim()
+	const sentence = first.match(/^(.+?)[.:;!?](\s|$)/)?.[1]
+	const text = sentence && sentence.length <= max ? sentence : first
+	if (text.length <= max) return text
+	const cut = text.slice(0, max)
+	const space = cut.lastIndexOf(' ')
+	return (space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:(-]+$/, '') + '…'
+}
+
+/** Kort navn på et element, eller typen når det mangler navn. */
+export const shapeLabel = (s) => shortName(s.props.name) || s.props.elementType
+
 export function defaultLayer(elementType) {
 	if (LAYERLESS.has(elementType) || JUNCTION_DEFS[elementType] || elementType === NOTE) return 'common'
 	const domain = ELEMENT_TYPES[elementType]?.domain
