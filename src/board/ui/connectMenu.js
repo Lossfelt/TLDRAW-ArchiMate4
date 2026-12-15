@@ -4,6 +4,7 @@ import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
 import { ELEMENT_TYPES, defaultLayer } from '../model/elements.js'
 import { ElementSymbol } from '../shapes/elementSymbol.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
+import { NOTE, NOTE_DEF } from '../model/note.js'
 import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { addElement, createRelation, relationChoicesFor, newTargetChoices } from '../actions.js'
 import { menuAtom } from '../state.js'
@@ -60,7 +61,7 @@ function relationItems(editor, menu) {
 function elementItems(editor, menu) {
 	const source = editor.getShape(menu.sourceId)
 	if (!source) return []
-	const all = [...Object.entries(ELEMENT_TYPES), ...Object.entries(JUNCTION_TYPES).map(([t, d]) => [t, { ...d, domain: 'junction' }])]
+	const all = [...Object.entries(ELEMENT_TYPES), ...Object.entries(JUNCTION_TYPES).map(([t, d]) => [t, { ...d, domain: 'junction' }]), [NOTE, NOTE_DEF]]
 	const choices = all.filter(([type]) => newTargetChoices(editor, source, type).length)
 	return [
 		h('div', { key: 't', style: TITLE }, 'Nytt element'),

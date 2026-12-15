@@ -78,6 +78,8 @@ export const LAYER_FILL = {
 
 export const LAYERS = Object.keys(LAYER_FILL)
 
+import { NOTE, NOTE_DEF, NOTE_FILL } from './note.js'
+
 // Junctions er ikke elementer, men tegnes og kobles som dem (se model/junction.js).
 const JUNCTION_DEFS = {
 	AndJunction: { domain: 'junction', label: 'And Junction', outline: 'junction', icon: null },
@@ -85,7 +87,7 @@ const JUNCTION_DEFS = {
 }
 
 /** Definisjon for en elementtype eller junction. */
-export const typeDef = (type) => ELEMENT_TYPES[type] ?? JUNCTION_DEFS[type]
+export const typeDef = (type) => ELEMENT_TYPES[type] ?? JUNCTION_DEFS[type] ?? (type === NOTE ? NOTE_DEF : undefined)
 
 // Grouping og Location hører ikke til et bestemt lag.
 const LAYERLESS = new Set(['Grouping', 'Location'])
@@ -96,6 +98,7 @@ export const hasLayerChoice = (elementType) => ELEMENT_TYPES[elementType]?.domai
 // Common-elementer arver farge fra laget de brukes i (props.layer).
 export function fillFor(elementType, layer) {
 	if (elementType === 'Grouping') return 'none'
+	if (elementType === NOTE) return NOTE_FILL
 	if (elementType === 'AndJunction') return '#000'
 	if (elementType === 'OrJunction') return '#fff'
 	const def = ELEMENT_TYPES[elementType]
@@ -104,7 +107,7 @@ export function fillFor(elementType, layer) {
 
 // Standardlag når et element opprettes.
 export function defaultLayer(elementType) {
-	if (LAYERLESS.has(elementType) || JUNCTION_DEFS[elementType]) return 'common'
+	if (LAYERLESS.has(elementType) || JUNCTION_DEFS[elementType] || elementType === NOTE) return 'common'
 	const domain = ELEMENT_TYPES[elementType]?.domain
 	return domain === 'common' ? 'business' : domain ?? 'common'
 }

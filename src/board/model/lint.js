@@ -4,6 +4,7 @@
 import { checkRelation, REL_LETTER } from './validate.js'
 import { typeDef } from './elements.js'
 import { isJunction, junctionStatus } from './junction.js'
+import { isNote } from './note.js'
 import { nestingStatus } from './nesting.js'
 import { ELEMENT, RELATION, BINDING, indexRecords, pageOf } from './records.js'
 
@@ -21,7 +22,7 @@ const label = (s) => {
  * @returns [{severity, code, message, shapeId, pageId}]
  */
 export function lintRecords(table, records) {
-	const { shapes, bindings, elements, relations, ends } = indexRecords(records)
+	const { shapes, bindings, elements, relations, connections, ends } = indexRecords(records)
 	const out = []
 	const add = (severity, code, shape, message) => out.push({ severity, code, message, shapeId: shape.id, pageId: pageOf(shapes, shape) })
 
@@ -49,7 +50,19 @@ export function lintRecords(table, records) {
 	lintBindings(shapes, bindings, add)
 	lintJunctions(elements, graph.rels, add)
 	lintDuplicates(linked, add)
+	lintConnections(connections, ends, add)
 	return out
+}
+
+/** Koblinger (model/note.js) skal ha et notat i minst én ende. Notatene selv sjekkes ikke. */
+function lintConnections(connections, ends, add) {
+	for (const c of connections) {
+		const { source, target } = ends.get(c.id) ?? {}
+		if (!source || !target) add('error', 'dangling-relation', c, `Connection mangler ${!source ? 'kilde' : 'mål'}`)
+		else if (!isNote(source.props.elementType) && !isNote(target.props.elementType)) {
+			add('error', 'invalid-connection', c, `Connection mellom ${label(source)} og ${label(target)}: én av endene må være et notat`)
+		}
+	}
 }
 
 function lintElement(table, shapes, e, add) {

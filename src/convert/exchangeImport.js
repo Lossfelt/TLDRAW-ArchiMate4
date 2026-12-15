@@ -90,6 +90,17 @@ function readView(view, ctx) {
 	const walk = (node, parent) => {
 		const kind = attr(node, 'type')
 		const abs = { x: Number(attr(node, 'x') ?? 0), y: Number(attr(node, 'y') ?? 0) }
+		if (kind === 'Label') {
+			const id = `shape:${attr(node, 'identifier')}`
+			shapes.push({
+				id, type: 'archimate-element', parentId: pageId, x: abs.x, y: abs.y,
+				props: { elementType: 'Note', layer: 'common', name: text(node, 'label') ?? '', w: Number(attr(node, 'w') ?? 180), h: Number(attr(node, 'h') ?? 80) },
+				meta: { archimateType: 'Note' },
+			})
+			shapeOf.set(attr(node, 'identifier'), { shapeId: id, note: true, abs })
+			for (const c of kids(node, 'node')) walk(c, parent)
+			return
+		}
 		const element = kind === 'Element' ? ctx.elements.get(attr(node, 'elementRef')) : null
 		if (!element) {
 			ctx.skipped.add(kind === 'Element' ? 'Element-noder uten kjent element' : `${kind}-noder`)
@@ -128,6 +139,14 @@ function readView(view, ctx) {
 		const rel = attr(c, 'type') === 'Relationship' ? ctx.rels.get(attr(c, 'relationshipRef')) : null
 		const s = shapeOf.get(attr(c, 'source'))
 		const t = shapeOf.get(attr(c, 'target'))
+		if (attr(c, 'type') === 'Line' && s && t && (s.note || t.note)) {
+			const id = `shape:${attr(c, 'identifier')}`
+			shapes.push({ id, type: 'archimate-relation', parentId: pageId, x: 0, y: 0, props: { relType: 'Connection' }, meta: { relType: 'Connection' } })
+			for (const [terminal, end] of [['start', s], ['end', t]]) {
+				bindings.push({ id: `binding:${attr(c, 'identifier')}-${terminal}`, type: 'archimate-rel', fromId: id, toId: end.shapeId, props: { terminal } })
+			}
+			continue
+		}
 		if (!rel || !s || !t) {
 			ctx.skipped.add(rel ? 'linjer til andre linjer' : `${attr(c, 'type')}-linjer`)
 			continue

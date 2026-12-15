@@ -3,6 +3,7 @@
 // Nesting (meta.nesting) blir en relasjon i modellen og et nestet node i viewet, uten linje.
 import { indexRecords, pagePosition, pageOf } from '../board/model/records.js'
 import { fillFor } from '../board/model/elements.js'
+import { NOTE_FILL } from '../board/model/note.js'
 import { REL_LETTER } from '../board/model/validate.js'
 import { escape } from './xml.js'
 import { exportType, lossyExport, ACCESS_EXPORT } from './exchangeTypes.js'
@@ -98,15 +99,27 @@ function writeNode(depth, idx, s, shift) {
 	out(depth, '</node>')
 }
 
+// Notat (model/note.js) som Label-node: bare i viewet, ikke i modellen.
+function writeNote(depth, idx, s, shift) {
+	const at = pagePosition(idx.shapes, s)
+	const { w, h, name } = s.props
+	out(depth, `<node identifier="${ncname(`n-${s.id.slice(6)}`)}" x="${Math.round(at.x + shift.x)}" y="${Math.round(at.y + shift.y)}" w="${Math.max(1, Math.round(w))}" h="${Math.max(1, Math.round(h))}" xsi:type="Label">`)
+	out(depth + 1, `<label>${escape(name ?? '')}</label>`)
+	out(depth + 1, `<style><fillColor ${rgb(NOTE_FILL)}/><lineColor r="0" g="0" b="0"/></style>`)
+	out(depth, '</node>')
+}
+
 function writeView(depth, idx, page) {
 	const top = idx.elements.filter((s) => s.parentId === page.id)
-	if (!top.length) return
-	const onPage = idx.elements.filter((s) => pageOf(idx.shapes, s) === page.id)
+	const notes = idx.notes.filter((s) => pageOf(idx.shapes, s) === page.id)
+	if (!top.length && !notes.length) return
+	const onPage = [...idx.elements, ...idx.notes].filter((s) => pageOf(idx.shapes, s) === page.id)
 	const pos = onPage.map((s) => pagePosition(idx.shapes, s))
 	const shift = { x: Math.max(0, MARGIN - Math.min(...pos.map((p) => p.x))), y: Math.max(0, MARGIN - Math.min(...pos.map((p) => p.y))) }
 	out(depth, `<view identifier="${ncname(`view-${page.id.slice(5)}`)}" xsi:type="Diagram">`)
 	out(depth + 1, `<name>${escape(page.name)}</name>`)
 	for (const s of top) writeNode(depth + 1, idx, s, shift)
+	for (const s of notes) writeNote(depth + 1, idx, s, shift)
 	for (const r of idx.relations.filter((x) => x.parentId === page.id)) {
 		const { source, target } = idx.ends.get(r.id) ?? {}
 		if (!source || !target || !(r.props.relType in REL_LETTER)) continue
@@ -115,6 +128,14 @@ function writeView(depth, idx, page) {
 		out(depth + 2, '<style><lineColor r="0" g="0" b="0"/></style>')
 		const o = pagePosition(idx.shapes, r)
 		for (const p of (r.props.points ?? []).slice(1, -1)) out(depth + 2, `<bendpoint x="${Math.round(o.x + p.x + shift.x)}" y="${Math.round(o.y + p.y + shift.y)}"/>`)
+		out(depth + 1, '</connection>')
+	}
+	for (const c of idx.connections.filter((x) => x.parentId === page.id)) {
+		const { source, target } = idx.ends.get(c.id) ?? {}
+		if (!source || !target) continue
+		const node = (s) => ncname(`n-${s.id.slice(6)}`)
+		out(depth + 1, `<connection identifier="${ncname(`c-${c.id.slice(6)}`)}" xsi:type="Line" source="${node(source)}" target="${node(target)}">`)
+		out(depth + 2, '<style><lineColor r="0" g="0" b="0"/></style>')
 		out(depth + 1, '</connection>')
 	}
 	out(depth, '</view>')

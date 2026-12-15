@@ -4,7 +4,7 @@ const r = (v) => Math.round(v * 100) / 100
 const ROUND = 10
 const OCT = 10
 
-export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping', 'junction']
+export const OUTLINE_KINDS = ['rect', 'rounded', 'oct', 'ellipse', 'cloud', 'object', 'product', 'deliverable', 'grouping', 'junction', 'note']
 
 const objectBand = (h) => Math.min(16, h * 0.25)
 
@@ -42,6 +42,7 @@ export function groupingTab(w, h, label = '') {
 	return { tw, th: Math.min(h, th) }
 }
 const wave = (h) => Math.min(10, h * 0.15)
+const fold = (w, h) => Math.min(14, w / 4, h / 4)
 
 // Sky i en 100x60-boks, skalert til w x h.
 const CLOUD = [
@@ -81,6 +82,10 @@ export function outlinePath(kind, w, h, label = '') {
 			const { tw, th } = groupingTab(w, h, label)
 			return `M0 0H${r(tw)}V${r(th)}H${w}V${h}H0Z`
 		}
+		case 'note': {
+			const k = fold(w, h)
+			return `M0 0H${r(w - k)}L${w} ${r(k)}V${h}H0Z`
+		}
 		default:
 			return `M0 0H${w}V${h}H0Z`
 	}
@@ -89,6 +94,10 @@ export function outlinePath(kind, w, h, label = '') {
 /** Indre linjer (topplinje i objekt, fane i produkt og grouping), eller null. */
 export function innerPath(kind, w, h, label = '') {
 	if (kind === 'object') return `M0 ${r(objectBand(h))}H${w}`
+	if (kind === 'note') {
+		const k = fold(w, h)
+		return `M${r(w - k)} 0V${r(k)}H${w}`
+	}
 	if (kind === 'product') return `M0 ${r(objectBand(h))}H${r(w / 2)}V0`
 	if (kind === 'grouping') {
 		const { tw, th } = groupingTab(w, h, label)

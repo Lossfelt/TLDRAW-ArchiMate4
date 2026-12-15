@@ -16,8 +16,11 @@ export function indexRecords(records) {
 		shapes,
 		bindings,
 		pages,
-		elements: all.filter((s) => s.type === ELEMENT),
-		relations: all.filter((s) => s.type === RELATION),
+		elements: all.filter((s) => s.type === ELEMENT && s.props.elementType !== 'Note'),
+		relations: all.filter((s) => s.type === RELATION && s.props.relType !== 'Connection'),
+		// Notater og koblingene til dem hører til visningen, ikke modellen (model/note.js).
+		notes: all.filter((s) => s.type === ELEMENT && s.props.elementType === 'Note'),
+		connections: all.filter((s) => s.type === RELATION && s.props.relType === 'Connection'),
 		ends: relationEnds(shapes, bindings),
 	}
 }

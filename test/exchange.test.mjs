@@ -97,6 +97,6 @@ test('import av v3-modell: fjernede typer, nesting og linjer', () => {
 	assert.equal(bindings.length, 2)
 	const text = report.map((r) => r.message).join('\n')
 	assert.match(text, /Constraint er fjernet/)
-	assert.match(text, /Label-noder/)
+	assert.equal(byId.get('shape:lbl').props.elementType, 'Note', 'Label-noder blir notater')
 	assert.match(text, /1 elementer og 1 relasjoner finnes bare i modellen/)
 })

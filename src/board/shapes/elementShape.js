@@ -39,7 +39,7 @@ function labelStyle(kind, w, h, hasIcon, container, label) {
 // Junctions viser bare navnet når de har et; elementer viser typen som standard.
 function labelText({ elementType, name }) {
 	const def = typeDef(elementType)
-	return name || (def?.outline === 'junction' ? '' : def?.label || elementType)
+	return name || (def?.outline === 'junction' || def?.outline === 'note' ? '' : def?.label || elementType)
 }
 
 // Grov tekstbryting for eksport: SVG har ingen automatisk linjebryting.
@@ -86,7 +86,8 @@ export class ArchimateElementUtil extends ShapeUtil {
 
 	// Nesting: elementer kan legges inni andre elementer (ikke i junctions).
 	canReceiveNewChildrenOfType(shape, type) {
-		return type === ELEMENT_SHAPE && typeDef(shape.props.elementType)?.outline !== 'junction'
+		const outline = typeDef(shape.props.elementType)?.outline
+		return type === ELEMENT_SHAPE && outline !== 'junction' && outline !== 'note'
 	}
 
 	// Barna beholder størrelsen når forelderen endres.

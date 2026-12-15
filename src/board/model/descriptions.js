@@ -46,6 +46,7 @@ export const ELEMENT_INFO = {
 	Plateau: "A relatively stable state of the architecture during a limited period, such as a baseline, transition or target architecture. Aggregates the elements that belong to it.",
 	AndJunction: "Combines relationships of the same type, meaning that all connected paths apply together.",
 	OrJunction: "Combines relationships of the same type, meaning that one or more of the connected paths apply, for example a choice in a process.",
+	Note: "A comment in the view. Not part of the model. Can be connected to elements with a dashed line.",
 }
 
 export const RELATION_INFO = {
@@ -60,6 +61,7 @@ export const RELATION_INFO = {
 	Flow: 'Transfer of information, goods or money from one behavior to another, without saying what causes it.',
 	Specialization: 'The source is a more specific kind of the target, of the same element type.',
 	Association: 'An unspecified relationship, for when no other type fits or the type is not yet decided. Can be directed.',
+	Connection: 'Connects a note to what it comments on. Not part of the model.',
 }
 
 /** Tekst til title-attributt: navn, tom linje, beskrivelse. */

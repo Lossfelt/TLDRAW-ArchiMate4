@@ -49,6 +49,7 @@ Fase 0, 1 og 4 er ferdige. Fase 2 er i praksis ferdig, og to punkter i fase 3 gj
 - [x] Tooltips med beskrivelse for elementer, junctions og relasjoner (v0.6.2)
 - [x] Fanen på Grouping vokser med navnet (v0.14.1), og navn på containere flyter nedover. Shift+Enter gir linjeskift (v0.16.3)
 - [x] Valg av lag for Common-elementer i panelet (v0.16.0)
+- [x] Notater (Note) med fri størrelse, og stiplet kobling (Connection) til elementer. Eksporteres som Label og Line i Exchange Format (v0.17.0)
 - [x] Sans som standardfont for tldraws egne shapes (v0.15.0)
 - [x] Scrolling over håndtak (v0.16.1, v0.16.2)
 

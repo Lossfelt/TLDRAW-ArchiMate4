@@ -5,6 +5,7 @@ import { RELATION_SHAPE, REL_BINDING, pageGraph } from './shapes/relationShape.j
 import { typeDef, defaultLayer } from './model/elements.js'
 import { allowedRelations } from './model/validate.js'
 import { isJunction, junctionChoices } from './model/junction.js'
+import { isNote, noteChoices } from './model/note.js'
 import TABLE from './model/relationships.js'
 import { say, pendingNestAtom } from './state.js'
 import { nestingChoices } from './model/nesting.js'
@@ -14,7 +15,8 @@ export const ELEMENT_SIZE = { w: 160, h: 70 }
 /** Oppretter et element sentrert på `center` (sidekoordinater). Returnerer id. */
 const GROUPING_SIZE = { w: 320, h: 200 }
 const JUNCTION_SIZE = { w: 18, h: 18 }
-export const sizeFor = (type) => (type === 'Grouping' ? GROUPING_SIZE : isJunction(type) ? JUNCTION_SIZE : ELEMENT_SIZE)
+const NOTE_SIZE = { w: 180, h: 80 }
+export const sizeFor = (type) => (type === 'Grouping' ? GROUPING_SIZE : isJunction(type) ? JUNCTION_SIZE : isNote(type) ? NOTE_SIZE : ELEMENT_SIZE)
 
 export function addElement(editor, elementType, center, layer = defaultLayer(elementType)) {
 	const id = createShapeId()
@@ -78,6 +80,8 @@ export function relationChoices(sourceType, targetType) {
 export function relationChoicesFor(editor, source, target, excludeId = null) {
 	const s = source.props.elementType
 	const t = target.props.elementType
+	const notes = noteChoices(s, t)
+	if (notes) return notes
 	if (!isJunction(s) && !isJunction(t)) return relationChoices(s, t)
 	const { nodes, rels } = pageGraph(editor)
 	return byStatus(junctionChoices(TABLE, nodes, rels.filter((r) => r.id !== excludeId), source.id, target.id))
@@ -117,6 +121,8 @@ export function changeRelation(editor, rel, relType, reverse = false) {
 
 /** Gyldige relasjoner fra source til et nytt element av typen `type`. */
 export function newTargetChoices(editor, source, type) {
+	const notes = noteChoices(source.props.elementType, type)
+	if (notes) return notes
 	if (!isJunction(source.props.elementType) && !isJunction(type)) return relationChoices(source.props.elementType, type)
 	const { nodes, rels } = pageGraph(editor)
 	nodes.set('__new', type)
@@ -125,7 +131,7 @@ export function newTargetChoices(editor, source, type) {
 
 // --- Nesting ---------------------------------------------------------------
 
-const isNestable = (s) => s?.type === ELEMENT_SHAPE && !isJunction(s.props.elementType)
+const isNestable = (s) => s?.type === ELEMENT_SHAPE && !isJunction(s.props.elementType) && !isNote(s.props.elementType)
 
 /** Legger elementer inni `parent` og ber om valg av relasjon når dragningen er ferdig. */
 export function nestInto(editor, parent, children) {

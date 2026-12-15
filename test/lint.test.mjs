@@ -65,3 +65,8 @@ test('readRecords leser .tldraw (zip med SQLite)', async () => {
 	assert.ok(records.some((r) => r.typeName === 'page' && r.name === 'Nesting'))
 	assert.ok(records.filter((r) => r.type === 'archimate-element').length >= 42)
 })
+
+test('notater og koblinger til dem gir ingen funn, men Connection uten notat er en feil', () => {
+	assert.deepEqual(codes([el('n', 'Note', ''), el('a', 'BusinessActor'), ...rel('c', 'Connection', 'n', 'a')]), [])
+	assert.deepEqual(codes([el('a', 'BusinessActor'), el('b', 'BusinessActor', 'B'), ...rel('c', 'Connection', 'a', 'b')]), ['invalid-connection'])
+})

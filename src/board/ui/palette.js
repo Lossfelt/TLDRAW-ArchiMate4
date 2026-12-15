@@ -3,6 +3,7 @@ import { useEditor, useValue, stopEventPropagation } from 'tldraw'
 import { createElement as h, useState, useRef } from 'react'
 import { ELEMENT_TYPES, DOMAINS, defaultLayer, typeDef } from '../model/elements.js'
 import { JUNCTION_TYPES } from '../model/junction.js'
+import { NOTE } from '../model/note.js'
 import { ELEMENT_INFO, RELATION_INFO, tooltip } from '../model/descriptions.js'
 import { RELATION_TYPES } from '../model/notation.js'
 import { ElementSvg } from '../shapes/elementSvg.js'
@@ -10,7 +11,7 @@ import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.16.4'
+export const LIB_VERSION = '0.17.0'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',
@@ -72,8 +73,8 @@ function Tile({ editor, type, def, panelRef }) {
 
 function ElementPicker({ editor, query, panelRef }) {
 	const q = query.trim().toLowerCase()
-	const all = [...Object.entries(ELEMENT_TYPES), ...Object.keys(JUNCTION_TYPES).map((t) => [t, typeDef(t)])]
-	return [...DOMAINS, ['junction', 'Junctions']].map(([domain, title]) => {
+	const all = [...Object.entries(ELEMENT_TYPES), ...[...Object.keys(JUNCTION_TYPES), NOTE].map((t) => [t, typeDef(t)])]
+	return [...DOMAINS, ['junction', 'Junctions'], ['note', 'Annet']].map(([domain, title]) => {
 		const items = all.filter(([, d]) => d.domain === domain && d.label.toLowerCase().includes(q))
 		if (!items.length) return null
 		return h(
