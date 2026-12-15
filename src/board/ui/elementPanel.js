@@ -25,7 +25,7 @@ function layerRow(editor, el) {
 	const choose = (layer) => {
 		if (layer === current) return
 		editor.markHistoryStoppingPoint('archimate-layer')
-		editor.updateShape({ id: el.id, type: ELEMENT_SHAPE, props: { layer } })
+		editor.updateShape({ id: el.id, type: ELEMENT_SHAPE, props: { layer }, meta: { ...el.meta, layer } })
 	}
 	const swatch = (layer) => h('span', { style: { display: 'inline-block', width: 8, height: 8, marginRight: 4, border: '1px solid #888', background: LAYER_FILL[layer] } })
 	return h('div', { key: 'layer', style: ROW },

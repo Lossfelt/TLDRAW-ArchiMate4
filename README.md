@@ -1,16 +1,14 @@
 # TLDRAW-ArchiMate4
 
-Mål: tegne korrekte ArchiMate 4-diagrammer i [tldraw](https://tldraw.dev), med riktige elementer og riktig utseende, riktige relasjoner og gyldige koblinger. Diagrammene skal også være maskinlesbare, slik at LLM-agenter kan lage, validere og endre dem.
+ArchiMate 4-diagrammer i [tldraw Desktop](https://tldraw.dev): riktige elementer og notasjon, bare gyldige relasjoner, og diagrammer som LLM-agenter kan lage, validere og endre.
 
-Prosjektet er et alternativ og et supplement til den eksisterende [draw.io-forken](https://github.com/Lossfelt/drawio-desktop) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
+Prosjektet er et alternativ og et supplement til [draw.io-forken](https://github.com/Lossfelt/drawio-desktop) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: fase 1 er ferdig, og fase 2 er i gang (v0.8.1). Se [TODO.md](TODO.md).
+Status: v0.16.4, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
 
 ## Kom i gang
 
 Krever at tldraw Desktop kjører, og Node 22 eller nyere.
-
-### Gjør et lerret til ArchiMate-diagram
 
 Kjør oppsettet én gang per maskin, etter at repoet er klonet:
 
@@ -18,122 +16,122 @@ Kjør oppsettet én gang per maskin, etter at repoet er klonet:
 npm run setup           # eller: powershell -ExecutionPolicy Bypass -File scripts\windows\install-shortcut.ps1 -Hotkey 'Ctrl+Alt+M'
 ```
 
-Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten. Det som alt er tegnet, blir liggende. Har lerretet en annen versjon av biblioteket, oppdateres det. Et lerret med et annet board-script blir ikke rørt. Feil vises i en meldingsboks. Installasjonen kopierer biblioteket til `%LOCALAPPDATA%\TLDRAW-ArchiMate4`, så repoet kan flyttes eller slettes etterpå. Kjør `npm run setup` på nytt etter en ny versjon av biblioteket. Node må være installert. `npm run archimate` gjør det samme fra repoet.
+Trykk så **Ctrl+Alt+A**, eller søk etter «ArchiMate i tldraw» i Start-menyen. Lerretet du sist var i, får ArchiMate-paletten.
+
+- Det som alt er tegnet, blir liggende.
+- Har lerretet en eldre versjon av biblioteket, oppdateres den. Et lerret med et annet board-script blir ikke rørt.
+- Feil vises i en meldingsboks.
+- Oppsettet kopierer biblioteket til `%LOCALAPPDATA%\TLDRAW-ArchiMate4`, så repoet kan flyttes eller slettes etterpå. Kjør `npm run setup` på nytt når biblioteket har fått en ny versjon.
+
+Biblioteket ligger i selve `.tldraw`-fila. Åpnes fila på en annen maskin, ber tldraw om godkjenning for å kjøre scriptet. Etter det virker alt, uten oppsett på den maskinen.
 
 ### Kommandoer
 
 ```bash
-npm test                                         # enhetstester for modell og validering
-npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt board med biblioteket
-npm run install-board -- mitt-diagram            # oppdater biblioteket i et åpent board
-npm run archimate                                # det samme som snarveien: lerretet du sist var i
+npm test                                         # enhetstester
+npm run archimate [-- docnavn]                   # som hurtigtasten, eller for et navngitt lerret
+npm run install-board -- --create mitt-diagram --dir "C:/sti/til/mappe"   # nytt lerret med biblioteket
 npm run lint -- examples/alle-elementer.tldraw   # lint av en lagret fil (trenger ikke appen)
 npm run export-exchange -- examples/alle-elementer.tldraw [ut.xml]   # Open Group Exchange Format
-npm run import-exchange -- modell.xml [--name navn] [--dir mappe] [--dry-run]   # nytt board fra XML
+npm run import-exchange -- modell.xml [--name navn] [--dir mappe] [--dry-run]   # nytt lerret fra XML
 ```
 
-Lint leser `.tldraw` (zip med SQLite, via `node:sqlite`) og `.tldr` (JSON). Den gir feil for ugyldige relasjoner og junction-kjeder (B.5, §5.5), nesting uten eller med ugyldig relasjon, ukjente typer og løse relasjoner. Advarsler gis for elementer uten navn, duplikater, ufullstendige junctions, gammel nesting og løse bindinger. Med `--verbose` vises også utledede relasjoner, og `--json` gir maskinlesbar utdata. Exit-koden er 1 hvis det finnes feil. Lint leser det som er lagret, så lagre i appen først.
+**Lint** leser `.tldraw` (zip med SQLite, via `node:sqlite`) og `.tldr` (JSON).
+- Feil: ugyldige relasjoner og junction-kjeder (B.5, §5.5), nesting som mangler relasjon eller har en ugyldig en, ukjente typer og relasjoner med en løs ende.
+- Advarsler: elementer uten navn, duplikater, ufullstendige junctions, gammel nesting og løse bindinger.
+- `--verbose` viser også utledede relasjoner, og `--json` gir maskinlesbar utdata.
+- Exit-koden er 1 hvis det finnes feil.
+- Lint leser det som er lagret, så lagre i appen først.
 
-Exchange Format: det finnes ingen publisert ArchiMate 4-utgave, så eksporten følger 3.1/3.2 (namespace `http://www.opengroup.org/xsd/archimate/3.0/`) og er gyldig mot XSD-en. Hver side blir ett view, og nesting blir en relasjon i modellen og et nestet node. Generiske v4-elementer eksporteres med lagprefiks (Process i applikasjonslaget blir ApplicationProcess, Role blir BusinessRole). Når 3.1-typen ikke er nok til å finne tilbake til v4-typen og laget, lagres de som egenskapene «ArchiMate 4 type» og «ArchiMate 4 layer». Importen gjør v3-typer om etter Appendix E.4 (for eksempel Constraint til Requirement og BusinessInteraction til Process) og skriver en rapport over det som er endret eller hoppet over. Den oppretter et nytt board i tldraw Desktop, så appen må kjøre.
+**Exchange Format:** det finnes ingen publisert ArchiMate 4-utgave, så eksporten følger 3.1/3.2 (namespace `http://www.opengroup.org/xsd/archimate/3.0/`) og er gyldig mot XSD-en.
+- Hver side blir ett view. Nesting blir en relasjon i modellen og en nestet node i viewet.
+- Common-elementer eksporteres med laget som prefiks: Process i applikasjonslaget blir ApplicationProcess, og Role blir BusinessRole.
+- Kan ikke 3.1-typen alene gi tilbake v4-typen og laget, lagres disse som egenskapene «ArchiMate 4 type» og «ArchiMate 4 layer».
+- Importen gjør v3-typer om etter Appendix E.4, for eksempel Constraint til Requirement og BusinessInteraction til Process. Den skriver en rapport over det som er endret eller hoppet over.
+- Importen oppretter et nytt lerret i tldraw Desktop, så appen må kjøre.
 
 ### For agenter
 
-I hvert lerret med biblioteket finnes `globalThis.ArchiMate4`, som `/exec`-snippets mot tldraw-serveren kan kalle: `add`, `relate` (med `name`), `nest`, `retype`, `choices`, `elements`, `relations`, `find` og `lint`. Det bruker samme validering som paletten og kaster feil med de gyldige alternativene. Skillen `archimate4-tldraw` (i det private repoet llm-config) beskriver grensesnittet og arbeidsflyten for å bygge, kontrollere og eksportere diagrammer.
+Hvert lerret med biblioteket har `globalThis.ArchiMate4`, som `/exec`-snippets mot tldraw-serveren kan kalle:
+- bygge: `add`, `relate`, `nest`, `unnest`, `retype`
+- spørre: `types`, `choices`, `nestChoices`, `elements`, `relations`, `find`, `lint`
+- ruting: `autoRoute`, `routePage`
 
-### I boardet
+Grensesnittet bruker samme validering som paletten, og ved feil kaster det en melding som lister de gyldige alternativene. Skillen `archimate4-tldraw` i llm-config beskriver grensesnittet og arbeidsflyten for å bygge, kontrollere og eksportere diagrammer.
 
-- Shape-pickeren til venstre: klikk eller dra et element inn på canvas. Søkefeltet filtrerer.
-- Koblingshåndtak (blå prikker) vises på elementet du holder over eller har valgt. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt canvas og velg et nytt element.
-- Relasjonsknappene i paletten: velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
-- Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
-- Rutingpanelet nede til venstre (hold musepekeren over «Ruting: …»): bryter for automatisk ruting i dokumentet, og knapper for å rute auto-relasjonene eller alle relasjonene på nytt. Ctrl+Z angrer knappene. Med automatisk ruting rutes hele siden når du slipper et element, og bare relasjonene til elementet mens du drar. Uten beholder linjene formen, og bare endene følger med.
-- Marker en relasjon for å få håndtak midt på hvert segment. Dra for å flytte segmentet. «Auto-rute» tilbakestiller.
-- Dobbeltklikk på et element eller en relasjon for å gi det navn. Navnet på en relasjon står midt på det lengste segmentet og følger med når den rutes på nytt. Enter på en markert shape starter også redigering. Markér relasjonen og dra i teksten for å flytte den; den beholder plasseringen relativt til linjen, og «↺» flytter den tilbake. Eksempel: `examples/fase1-prototype.tldraw`.
+## I lerretet
+
+**Elementer**
+- **Paletten til venstre:** Klikk eller dra et element inn på lerretet. Søkefeltet filtrerer, og «‹» folder paletten sammen.
+- **Navn:** Dobbeltklikk, eller trykk Enter på en markert shape, for å skrive navn. Shift+Enter gir linjeskift.
+- **Grouping:** Fanen vokser med navnet.
+- **Lag:** Common-elementer får laget fra elementet du koblet fra. Du kan bytte lag i panelet øverst når elementet er markert.
+- **Nesting:** Slipp et element inni et annet og velg relasjonen fra forelder til barn. Panelet viser og bytter relasjonen, og «Ta ut» fjerner nestingen. Elementer som mangler en gyldig nesting-relasjon, får en rød markør.
+
+**Relasjoner**
+- **Koblingshåndtak:** De blå prikkene vises på elementet du holder over eller har markert. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt lerret og velg et nytt element.
+- **Relasjonsknappene i paletten:** Velg type, og dra fra kilde til mål. Ugyldige relasjoner blokkeres.
+- **Panelet for en markert relasjon:** Her kan du bytte type, snu retningen, velge variant (access, influence-styrke, rettet association) og velge mellom ortogonal og rett linje.
+- **Ruting:** Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
+- **Segmenter:** En markert relasjon får håndtak midt på hvert segment. Dra for å flytte segmentet, og «Auto-rute» tilbakestiller.
+- **Navn på relasjoner:** Navnet står midt på det lengste segmentet. Markér relasjonen og dra i teksten for å flytte den. Teksten følger linjen når den rutes på nytt, og «↺» flytter den tilbake.
+
+**Rutingpanelet** nede til venstre (hold pekeren over «Ruting: …»)
+- En bryter slår automatisk ruting av og på i dokumentet, og to knapper ruter enten auto-relasjonene eller alle relasjonene på nytt.
+- Ctrl+Z angrer knappene.
+- Med automatisk ruting rutes hele siden når du slipper et element, og bare elementets egne relasjoner mens du drar.
+- Uten automatisk ruting beholder linjene formen, og bare endene følger med.
+- Flytter du både kilden og målet like langt, følger hele relasjonen med, også manuelle knekkpunkter.
+
+**Annet:** Tekst, notater og figurer fra tldraw får fonten Sans i stedet for håndskriftsfonten.
+
+## Plattform
+
+Biblioteket er et board-script i tldraw Desktop (`script/config.js` og `main.js` i hver `.tldraw`-fil). Det krever ingen lisensnøkkel, i motsetning til en egen app bygget på tldraw SDK. Bakgrunnen for valget står i [docs/fase0-funn.md](docs/fase0-funn.md). Board-koden er ren JavaScript uten byggesteg og uten avhengigheter.
 
 ## Struktur
 
 ```
-src/board/          board-script som installeres i .tldraw-filer
+src/board/          board-scriptet som installeres i .tldraw-filer
   config.js         registrerer shapes, binding, verktøy og UI
   main.js           starter rutingen og lager globalThis.ArchiMate4
   routing.js        når og hvordan relasjonene rutes (automatisk, under dragning, manuelt)
-  model/            ren logikk uten tldraw (elementtyper, notasjon, validering, geometri, ruting)
+  model/            ren logikk uten tldraw: elementtyper, notasjon, validering, geometri, ruting
   shapes/           ShapeUtil og BindingUtil for elementer og relasjoner
   tools/            relasjonsverktøyet
-  ui/               shape-picker, koblingshåndtak og menyer
-  actions.js        opprette elementer og relasjoner (deles av UI og verktøy)
-  agentApi.js       globalThis.ArchiMate4 for agenter og /exec
+  ui/               palett, koblingshåndtak, menyer og paneler
+  actions.js        opprette og endre elementer og relasjoner (deles av UI, verktøy og agenter)
+  agentApi.js       globalThis.ArchiMate4
+src/convert/        Exchange Format og XML (ren logikk)
 data/               relasjonstabell (B.5), kilde for model/relationships.js
-scripts/            CLI-er: build-data, install-board, lint, export-exchange, import-exchange
+scripts/            CLI-er: archimate, install-board, lint, export-exchange, import-exchange, build-data, bench-routing
   lib/              lesing av .tldraw/.tldr og kall mot tldraw-serveren
   windows/          oppsett (npm run setup) og snarveien «ArchiMate i tldraw»
-src/convert/        konvertere (ren logikk): Exchange Format og XML
+examples/           alle-elementer.tldraw: galleri med alle elementer, relasjoner og junctions
 test/               node:test
-spikes/, docs/      fase 0
+docs/               funn fra fase 0
 ```
 
-## Hvorfor tldraw
+## Datamodell
 
-- Fri tavlefølelse, godt egnet til workshops og skisser
-- Sanntidssamarbeid
-- Agenter kan operere direkte på canvas via tldraw Desktop sin lokale server (exec og live scripts, se skillen `tldraw-offline`)
-- SDK-et lar oss lage egne shapes, bindinger og regler for validering
-
-## Hva innebygd tldraw kan og ikke kan
-
-| Område | Innebygd tldraw | Med SDK-tilpasninger |
-|---|---|---|
-| Elementer (form, lagfarge, ikon) | Bare tilnærmet: geo-shapes og tekst | Nøyaktig: egen `ShapeUtil` per elementfamilie med SVG |
-| Relasjoner | Delvis: mangler hul trekant, skillet mellom hul og fylt diamant, og sirkel ved kilden (assignment) | Nøyaktig: egen relasjons-shape eller tilpasset pil |
-| Koble pil til element | God: bindinger følger når elementer flyttes | Bedre: egen `BindingUtil`, kantforankring og ortogonal ruting |
-| Gyldige relasjoner | Ingen | Håndheves med relasjonstabellen i spesifikasjonen (side-effect-handler før opprettelse) |
-| Nesting (composition/aggregation) | Parent/child finnes | Tolkes semantisk og gir varsler |
-| Junctions (and/or) | Nei | Egen shape |
-| Modellrepository (samme element i flere views) | Nei | `meta.elementId` og synk på tvers av sider |
-| Auto-layout | Nei | ELK.js eller dagre |
-
-Konklusjon: Innebygd tldraw gir omtrent 60–70 % av veien. For nøyaktig notasjon og validering trengs en egen SDK-app.
-
-## Planlagte komponenter
-
-1. **`tldraw-archimate`-pakke** (React/TypeScript):
-   - shapes for alle ArchiMate 4-elementer
-   - relasjons-shape med korrekt notasjon
-   - junction
-   - palett gruppert per lag
-   - typevelger som bare viser gyldige relasjoner mellom to valgte elementer
-2. **Validator**: kjøres live i editoren og som eget lint-script. Sjekker ugyldige relasjoner, feil retning, elementer uten type og nesting uten relasjon.
-3. **Konvertere**:
-   - Open Group Exchange Format (XML) til og fra `.tldr`, for utveksling med Archi og andre verktøy
-   - `.drawio` til og fra `.tldr`, med mapping fra draw.io-forken
-4. **Layout-script** med ELK.
-5. **Skill `archimate4-tldraw`**: mapping fra ArchiMate-type til shape-type, props og `meta`, med oppskrifter for å opprette, koble og validere via tldraw-serveren. Gjenbruker `archimate4-semantics` for semantikk.
-
-## Datamodell (kjernebeslutning)
-
-Hver shape bærer semantikken i `meta`, uavhengig av utseendet:
+Semantikken ligger i shapen, uavhengig av utseendet:
 
 ```ts
-// element: archimateType er en av de 42 ArchiMate 4-typene (Role, Process, Service, ...),
-// layer er bare et fargehint
-meta: { archimateType: 'Role', elementId: 'id-…', layer: 'business',
-        // når elementet ligger nestet i et annet (shapens parentId): relasjonen fra forelder til barn
-        nesting?: { relType: 'Composition', relationshipId: 'id-…' } }
-// relasjon (endene er bindinger av typen archimate-rel med terminal start/end)
-meta: { relType: 'Serving', relationshipId: 'id-…' }
-// varianter ligger i relasjonens props: accessType ('write' | 'read' | 'readwrite' | 'access'),
-// strength (influence: '', '++', '+', '0', '-', '--'), directed (association), route ('orthogonal' | 'straight')
-// junctions er archimate-element med elementType 'AndJunction' eller 'OrJunction'
+// element (archimate-element)
+props: { elementType: 'Process', name: '…', layer: 'application', w, h }   // elementType er en av de 42 ArchiMate 4-typene eller AndJunction/OrJunction
+meta:  { archimateType: 'Process', elementId: 'id-…', layer: 'application',
+         // når elementet ligger nestet i et annet (shapens parentId): relasjonen fra forelder til barn
+         nesting?: { relType: 'Composition', relationshipId: 'id-…' } }
+
+// relasjon (archimate-relation). Endene er bindinger av typen archimate-rel med terminal start/end
+props: { relType: 'Serving', name: '', route: 'orthogonal' | 'straight', points, waypoints, nameOffset,
+         accessType: 'write' | 'read' | 'readwrite' | 'access',   // Access
+         strength: '' | '++' | '+' | '0' | '-' | '--',          // Influence
+         directed: false }                                       // Association
+meta:  { relType: 'Serving', relationshipId: 'id-…' }
 ```
 
-Validator, eksport og agenter jobber mot `meta`, ikke mot hvordan elementet ser ut.
-
-## Status for avklaringene
-
-Fase 0 er ferdig, se [docs/fase0-funn.md](docs/fase0-funn.md):
-- tldraw Desktop støtter egne shapes og bindinger via board-scripts (`script/config.js`). Det er verifisert med `spikes/spike-01`.
-- En egen SDK-app krever lisensnøkkel i produksjon. Board-scripts gjør ikke det.
-- Anbefalt plattform for fase 1 og 2 er board-scripts i tldraw Desktop. Beslutningen gjenstår.
+`props` er kilden. `meta.archimateType` og `meta.layer` er kopier for lesere som bare ser på `meta`. `points` er avledet av rutingen. `waypoints` er manuelle knekkpunkter, og en tom liste betyr automatisk ruting. Validator, eksport og agenter leser semantikken, ikke utseendet.
 
 ## Lisens
 

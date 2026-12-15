@@ -2,7 +2,7 @@
 
 ## 1. Egne shapes og bindinger i tldraw Desktop: ja
 
-Verifisert med `spikes/spike-01-custom-shape.tldraw` og koden i `spikes/spike-01/script/`.
+Verifisert med `spikes/spike-01-custom-shape.tldraw` og koden i `spikes/spike-01/script/`. Spiken er fjernet fra repoet, men finnes i commit `f1490b2`.
 
 - `script/config.js` registrerer egne `ShapeUtil` og `BindingUtil` per board. Kilde: tldraw Desktop-recipes `custom-shape-config-js` og `custom-binding-config-js` (via `api.recipes`).
 - Element-shape (`archimate-element`): lagfarge og SVG-ikon øverst til høyre. Seks typer er testet.
