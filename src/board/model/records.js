@@ -12,16 +12,20 @@ export function indexRecords(records) {
 	const bindings = records.filter((r) => r.typeName === 'binding')
 	const pages = records.filter((r) => r.typeName === 'page').sort((a, b) => (a.index < b.index ? -1 : a.index > b.index ? 1 : 0))
 	const all = [...shapes.values()]
+	const ends = relationEnds(shapes, bindings)
+	// Relasjoner til et notat hører til visningen, ikke modellen (model/note.js).
+	const isNoteShape = (s) => s?.props?.elementType === 'Note'
+	const toNote = (r) => isNoteShape(ends.get(r.id)?.source) || isNoteShape(ends.get(r.id)?.target)
 	return {
 		shapes,
 		bindings,
 		pages,
 		elements: all.filter((s) => s.type === ELEMENT && s.props.elementType !== 'Note'),
-		relations: all.filter((s) => s.type === RELATION && s.props.relType !== 'Connection'),
+		relations: all.filter((s) => s.type === RELATION && !toNote(s)),
 		// Notater og koblingene til dem hører til visningen, ikke modellen (model/note.js).
 		notes: all.filter((s) => s.type === ELEMENT && s.props.elementType === 'Note'),
-		connections: all.filter((s) => s.type === RELATION && s.props.relType === 'Connection'),
-		ends: relationEnds(shapes, bindings),
+		connections: all.filter((s) => s.type === RELATION && toNote(s)),
+		ends,
 	}
 }
 

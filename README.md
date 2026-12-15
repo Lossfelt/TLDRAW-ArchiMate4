@@ -4,7 +4,7 @@ ArchiMate 4-diagrammer i [tldraw Desktop](https://tldraw.dev): riktige elementer
 
 Prosjektet er et alternativ og et supplement til [draw.io-forken](https://github.com/Lossfelt/drawio-desktop) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: v0.17.0, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
+Status: v0.17.1, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
 
 ## Kom i gang
 
@@ -68,7 +68,7 @@ Grensesnittet bruker samme validering som paletten, og ved feil kaster det en me
 - **Grouping:** Fanen vokser med navnet.
 - **Lag:** Common-elementer får laget fra elementet du koblet fra. Du kan bytte lag i panelet øverst når elementet er markert.
 - **Nesting:** Slipp et element inni et annet og velg relasjonen fra forelder til barn. Panelet viser og bytter relasjonen, og «Ta ut» fjerner nestingen. Elementer som mangler en gyldig nesting-relasjon, får en rød markør.
-- **Notater:** «Note» under «Annet» i paletten er en lysegul lapp med brettet hjørne og midtstilt tekst, som kan få hvilken som helst størrelse. Dra fra koblingshåndtaket til et element for å koble notatet til det med en stiplet linje (Connection). Notater og koblinger hører til visningen, ikke modellen, så lint og validering ser bort fra dem.
+- **Notater:** «Note» under «Annet» i paletten er en oransje lapp med brettet hjørne og midtstilt tekst, som kan få hvilken som helst størrelse. Dra fra koblingshåndtaket til et element for å koble notatet til det med en Association. Notater og koblingene til dem hører til visningen, ikke modellen, så lint og validering ser bort fra dem.
 
 **Relasjoner**
 - **Koblingshåndtak:** De blå prikkene vises på elementet du holder over eller har markert. Dra til et annet element og velg blant de gyldige relasjonene, eller slipp på tomt lerret og velg et nytt element.
@@ -133,7 +133,7 @@ props: { relType: 'Serving', name: '', route: 'orthogonal' | 'straight', points,
 meta:  { relType: 'Serving', relationshipId: 'id-…' }
 ```
 
-`props` er kilden. Notater (`Note`) og koblingene til dem (`relType: 'Connection'`) bruker de samme shapene, men er ikke en del av modellen. `meta.archimateType` og `meta.layer` er kopier for lesere som bare ser på `meta`. `points` er avledet av rutingen. `waypoints` er manuelle knekkpunkter, og en tom liste betyr automatisk ruting. Validator, eksport og agenter leser semantikken, ikke utseendet.
+`props` er kilden. Notater (`Note`) og relasjonene til dem (alltid `Association`) bruker de samme shapene, men er ikke en del av modellen. `meta.archimateType` og `meta.layer` er kopier for lesere som bare ser på `meta`. `points` er avledet av rutingen. `waypoints` er manuelle knekkpunkter, og en tom liste betyr automatisk ruting. Validator, eksport og agenter leser semantikken, ikke utseendet.
 
 ## Lisens
 

@@ -15,9 +15,6 @@ export const NOTATION = {
 
 export const RELATION_TYPES = Object.keys(NOTATION)
 
-// Kobling til et notat (model/note.js): ikke en ArchiMate-relasjon.
-const CONNECTION_NOTATION = { dash: '4 3', start: null, end: null }
-
 // Varianter (props på relasjonen). Access: pilen viser skriving (mot objektet), lesing
 // (mot den aktive parten), begge eller ingen (uspesifisert). Influence: fortegn/styrke
 // som etikett, tom = uspesifisert (§5.2.3). Association: rettet med halv pilspiss.
@@ -27,7 +24,7 @@ export const INFLUENCE_STRENGTHS = ['', '++', '+', '0', '-', '--']
 
 /** Notasjon for en relasjon med varianter: {dash, start, end, label}. */
 export function notationFor(relType, { accessType = 'write', strength = '', directed = false } = {}) {
-	const n = { label: '', ...(NOTATION[relType] ?? (relType === 'Connection' ? CONNECTION_NOTATION : NOTATION.Association)) }
+	const n = { label: '', ...(NOTATION[relType] ?? NOTATION.Association) }
 	if (relType === 'Access') {
 		const head = 'arrowOpenSmall'
 		n.start = accessType === 'read' || accessType === 'readwrite' ? head : null

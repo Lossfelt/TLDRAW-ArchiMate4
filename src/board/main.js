@@ -4,6 +4,8 @@ import { DefaultFontStyle } from 'tldraw'
 import { ELEMENT_SHAPE } from './shapes/elementShape.js'
 import { createAgentApi } from './agentApi.js'
 import { startRouting } from './routing.js'
+import { LEGACY_CONNECTION, NOTE_RELATION } from './model/note.js'
+import { RELATION_SHAPE } from './shapes/relationShape.js'
 
 export { rerouteAll } from './routing.js'
 
@@ -40,4 +42,10 @@ export default function ({ editor, signal, app }) {
 	signal.addEventListener('abort', off)
 	const allShapes = editor.getPages().flatMap((p) => [...editor.getPageShapeIds(p)].map((id) => editor.getShape(id)))
 	clearStaleNesting(editor, allShapes.filter(Boolean))
+	// Koblinger til notater het Connection i v0.17.0.
+	const legacy = allShapes.filter((s) => s?.type === RELATION_SHAPE && s.props.relType === LEGACY_CONNECTION)
+	if (legacy.length) {
+		const relType = NOTE_RELATION
+		editor.run(() => editor.updateShapes(legacy.map((s) => ({ id: s.id, type: s.type, props: { relType }, meta: { ...s.meta, relType } }))), { history: 'ignore' })
+	}
 }

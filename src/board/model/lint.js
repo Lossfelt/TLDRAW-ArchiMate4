@@ -4,7 +4,7 @@
 import { checkRelation, REL_LETTER } from './validate.js'
 import { typeDef } from './elements.js'
 import { isJunction, junctionStatus } from './junction.js'
-import { isNote } from './note.js'
+import { NOTE_RELATION } from './note.js'
 import { nestingStatus } from './nesting.js'
 import { ELEMENT, RELATION, BINDING, indexRecords, pageOf } from './records.js'
 
@@ -54,13 +54,13 @@ export function lintRecords(table, records) {
 	return out
 }
 
-/** Koblinger (model/note.js) skal ha et notat i minst én ende. Notatene selv sjekkes ikke. */
+/** Relasjoner til notater (model/note.js) skal være Association. Notatene selv sjekkes ikke. */
 function lintConnections(connections, ends, add) {
 	for (const c of connections) {
 		const { source, target } = ends.get(c.id) ?? {}
-		if (!source || !target) add('error', 'dangling-relation', c, `Connection mangler ${!source ? 'kilde' : 'mål'}`)
-		else if (!isNote(source.props.elementType) && !isNote(target.props.elementType)) {
-			add('error', 'invalid-connection', c, `Connection mellom ${label(source)} og ${label(target)}: én av endene må være et notat`)
+		if (!source || !target) add('error', 'dangling-relation', c, `${c.props.relType} mangler ${!source ? 'kilde' : 'mål'}`)
+		else if (c.props.relType !== NOTE_RELATION) {
+			add('error', 'invalid-connection', c, `${label(source)} ${c.props.relType} ${label(target)}: notater kobles med ${NOTE_RELATION}`)
 		}
 	}
 }

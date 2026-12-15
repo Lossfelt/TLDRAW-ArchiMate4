@@ -16,7 +16,7 @@ import { createElement as h, Fragment } from 'react'
 import { notationFor } from '../model/notation.js'
 import { checkRelation } from '../model/validate.js'
 import { isJunction, junctionStatus } from '../model/junction.js'
-import { isNote, isConnection } from '../model/note.js'
+import { isNote, NOTE_RELATION } from '../model/note.js'
 import { findJumps, pathWithJumps, angle } from '../model/route.js'
 import { nameBox, nameLabel, nameEditor } from './relationName.js'
 import TABLE from '../model/relationships.js'
@@ -51,7 +51,8 @@ export function pageGraph(editor) {
 			continue
 		}
 		const ends = endpoints(editor, s)
-		if (ends && !isConnection(s.props.relType)) rels.push({ id: s.id, source: ends.source.id, target: ends.target.id, relType: s.props.relType })
+		const toNote = ends && (isNote(ends.source.props.elementType) || isNote(ends.target.props.elementType))
+		if (ends && !toNote) rels.push({ id: s.id, source: ends.source.id, target: ends.target.id, relType: s.props.relType })
 	}
 	return { nodes, rels }
 }
@@ -62,9 +63,8 @@ export function relationCheck(editor, rel) {
 	if (!ends) return { status: 'unknown', reason: '' }
 	const s = ends.source.props.elementType
 	const t = ends.target.props.elementType
-	if (isNote(s) || isNote(t) || isConnection(rel.props.relType)) {
-		const ok = (isNote(s) || isNote(t)) && isConnection(rel.props.relType)
-		return ok ? { status: 'direct', reason: '' } : { status: 'invalid', reason: 'Notater kobles med Connection' }
+	if (isNote(s) || isNote(t)) {
+		return rel.props.relType === NOTE_RELATION ? { status: 'direct', reason: '' } : { status: 'invalid', reason: `Notater kobles med ${NOTE_RELATION}` }
 	}
 	if (isJunction(s) || isJunction(t)) {
 		const { nodes, rels } = pageGraph(editor)

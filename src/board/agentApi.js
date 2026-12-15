@@ -43,8 +43,8 @@ export function createAgentApi(editor, routing = null) {
 		/** Gyldige verdier: elementtyper (med junctions), relasjonstyper, lag og varianter. */
 		types: () => ({
 			elements: [...Object.keys(ELEMENT_TYPES), 'AndJunction', 'OrJunction', 'Note'],
-			// Connection kobler et notat til det det kommenterer (ikke en ArchiMate-relasjon).
-			relations: [...RELATION_TYPES, 'Connection'],
+			// Notater (Note) kobles med Association.
+			relations: RELATION_TYPES,
 			layers: LAYERS,
 			accessTypes: ACCESS_TYPES,
 			influenceStrengths: INFLUENCE_STRENGTHS,

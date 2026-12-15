@@ -141,7 +141,7 @@ function readView(view, ctx) {
 		const t = shapeOf.get(attr(c, 'target'))
 		if (attr(c, 'type') === 'Line' && s && t && (s.note || t.note)) {
 			const id = `shape:${attr(c, 'identifier')}`
-			shapes.push({ id, type: 'archimate-relation', parentId: pageId, x: 0, y: 0, props: { relType: 'Connection' }, meta: { relType: 'Connection' } })
+			shapes.push({ id, type: 'archimate-relation', parentId: pageId, x: 0, y: 0, props: { relType: 'Association' }, meta: { relType: 'Association' } })
 			for (const [terminal, end] of [['start', s], ['end', t]]) {
 				bindings.push({ id: `binding:${attr(c, 'identifier')}-${terminal}`, type: 'archimate-rel', fromId: id, toId: end.shapeId, props: { terminal } })
 			}
