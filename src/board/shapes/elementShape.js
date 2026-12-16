@@ -42,19 +42,44 @@ function labelText({ elementType, name }) {
 	return name || (def?.outline === 'junction' || def?.outline === 'note' ? '' : def?.label || elementType)
 }
 
-// Grov tekstbryting for eksport: SVG har ingen automatisk linjebryting.
-// Linjeskift i navnet (Shift+Enter) beholdes.
-function wrap(text, width) {
-	const max = Math.max(4, Math.floor(width / (FONT.size * 0.55)))
+// Tekstbryting for eksport: SVG har ingen automatisk linjebryting. Bredden måles med
+// samme font som på lerretet, så eksporten bryter likt med visningen (pre-wrap og
+// overflow-wrap: anywhere). Linjeskift i navnet (Shift+Enter) beholdes.
+let measureCtx
+function measurer(font) {
+	measureCtx ??= globalThis.OffscreenCanvas
+		? new OffscreenCanvas(1, 1).getContext('2d')
+		: globalThis.document?.createElement('canvas').getContext('2d') ?? null
+	if (!measureCtx) return (t) => t.length * parseFloat(font.match(/(\d+)px/)[1]) * 0.55
+	return (t) => {
+		measureCtx.font = font
+		return measureCtx.measureText(t).width
+	}
+}
+
+export function wrap(text, width, font = `${FONT.size}px ${FONT.family}`) {
+	const measure = measurer(font)
+	const fits = (t) => measure(t) <= width
 	const lines = []
 	for (const para of text.split('\n')) {
-		const start = lines.length
+		let line = ''
 		for (const word of para.split(/\s+/).filter(Boolean)) {
-			const last = lines.length > start ? lines.at(-1) : undefined
-			if (last !== undefined && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word
-			else lines.push(word)
+			const next = line ? line + ' ' + word : word
+			if (fits(next)) {
+				line = next
+				continue
+			}
+			if (line) lines.push(line)
+			line = word
+			// Ord som er bredere enn boksen brytes midt i, som overflow-wrap: anywhere.
+			while (!fits(line) && line.length > 1) {
+				let n = line.length - 1
+				while (n > 1 && !fits(line.slice(0, n))) n--
+				lines.push(line.slice(0, n))
+				line = line.slice(n)
+			}
 		}
-		if (lines.length === start) lines.push('')
+		lines.push(line)
 	}
 	return lines
 }
@@ -167,13 +192,14 @@ export class ArchimateElementUtil extends ShapeUtil {
 		const b = labelBox(kind, w, height, !!def?.icon, this.hasChildren(shape), label)
 		const topLeft = b.align === 'top-left'
 
-		const lines = label ? wrap(label, w - b.left - b.right) : []
-		const lh = FONT.size * 1.2
+		const size = b.align === 'below' ? 11 : FONT.size
+		const lines = label ? wrap(label, w - b.left - b.right, `${topLeft ? 'bold ' : ''}${size}px ${FONT.family}`) : []
+		const lh = size * 1.2
 		const cx = topLeft ? b.left : b.left + (w - b.left - b.right) / 2
 		const cy = b.align === 'below' || b.align === 'top' ? b.top + lh / 2 : b.top + (height - b.top - b.bottom) / 2 - ((lines.length - 1) * lh) / 2
 		const text = h(
 			'text',
-			{ fontFamily: FONT.family, fontSize: FONT.size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
+			{ fontFamily: FONT.family, fontSize: size, fontWeight: topLeft ? 'bold' : 'normal', textAnchor: topLeft ? 'start' : 'middle', dominantBaseline: 'central' },
 			...lines.map((l, i) => h('tspan', { key: i, x: cx, y: cy + i * lh }, l))
 		)
 		return h('g', null, ...elementParts(elementType, layer, w, height, label), text)

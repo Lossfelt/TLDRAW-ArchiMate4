@@ -1,6 +1,6 @@
 {
   "name": "tldraw-archimate4",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "private": true,
   "type": "module",
   "description": "ArchiMate 4-notasjon og validering for tldraw Desktop (board-scripts)",
