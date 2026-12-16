@@ -27,7 +27,7 @@ export const REL_BINDING = 'archimate-rel'
 const INVALID = '#d40000'
 const JUMP_RADIUS = 5
 
-const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3, AddName: 4, AddNameOffset: 5 })
+const versions = createShapePropsMigrationIds(RELATION_SHAPE, { AddRoutePoints: 1, AddWaypoints: 2, AddVariants: 3, AddName: 4, AddNameOffset: 5, AddMultiplicity: 6 })
 const POINT = T.object({ x: T.number, y: T.number })
 
 /** Kilde- og mål-shape for en relasjon, eller null. */
@@ -96,6 +96,28 @@ function labelNearEnd(points) {
 		: { x: x + LABEL_SIDE, y, textAnchor: 'start', dominantBaseline: 'central' }
 }
 
+// Multiplicity ved en ende: like ved endepunktet, under linjen (vannrett) eller til
+// venstre (loddrett), så den ikke kolliderer med influence-styrken på motsatt side.
+const MULT_GAP = 6
+function multNearEnd(points, atStart) {
+	const q = atStart ? points[0] : points.at(-1)
+	const p = atStart ? points[1] : points.at(-2)
+	const horizontal = Math.abs(q.y - p.y) < Math.abs(q.x - p.x)
+	if (horizontal) {
+		const inward = p.x > q.x ? 1 : -1
+		return { x: q.x + inward * MULT_GAP, y: q.y + 13, textAnchor: inward > 0 ? 'start' : 'end' }
+	}
+	const inward = p.y > q.y ? 1 : -1
+	return { x: q.x - MULT_GAP, y: q.y + inward * 14, textAnchor: 'end', dominantBaseline: 'central' }
+}
+
+function multLabels(shape, color) {
+	const { points, sourceMult, targetMult } = shape.props
+	const text = (value, atStart) =>
+		value && h('text', { key: atStart ? 's' : 't', ...multNearEnd(points, atStart), fill: color, fontSize: 11, fontFamily: 'Arial' }, value)
+	return [text(sourceMult, true), text(targetMult, false)]
+}
+
 export class ArchimateRelationUtil extends ShapeUtil {
 	static type = RELATION_SHAPE
 	static props = {
@@ -111,6 +133,9 @@ export class ArchimateRelationUtil extends ShapeUtil {
 		name: T.string,
 		// Flytting av navnet, relativt til midten av lengste segment.
 		nameOffset: POINT,
+		// Multiplicity i hver ende, se model/multiplicity.js. Tom streng = ingen.
+		sourceMult: T.string,
+		targetMult: T.string,
 	}
 	static migrations = createShapePropsMigrationSequence({
 		sequence: [
@@ -170,13 +195,24 @@ export class ArchimateRelationUtil extends ShapeUtil {
 					delete props.nameOffset
 				},
 			},
+			{
+				id: versions.AddMultiplicity,
+				up(props) {
+					props.sourceMult = ''
+					props.targetMult = ''
+				},
+				down(props) {
+					delete props.sourceMult
+					delete props.targetMult
+				},
+			},
 		],
 	})
 
 	getDefaultProps() {
 		return {
 			relType: 'Serving', route: 'orthogonal', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], waypoints: [],
-			accessType: 'write', strength: '', directed: false, name: '', nameOffset: { x: 0, y: 0 },
+			accessType: 'write', strength: '', directed: false, name: '', nameOffset: { x: 0, y: 0 }, sourceMult: '', targetMult: '',
 		}
 	}
 
@@ -239,7 +275,8 @@ export class ArchimateRelationUtil extends ShapeUtil {
 			n.end && h('g', { transform: `translate(${end.x} ${end.y}) rotate(${last})` }, head(n.end, color)),
 			n.label && h('text', { ...labelNearEnd(points), fill: color, fontSize: 13, fontWeight: 'bold', fontFamily: 'Arial' }, n.label),
 			invalid && (!check.lead || check.lead === shape.id) && h('text', { x: mid.x + 6, y: mid.y - 6, fill: INVALID, fontSize: 12, fontFamily: 'Arial' }, check.reason),
-			shape.props.name && !editing && nameLabel(shape, color)
+			shape.props.name && !editing && nameLabel(shape, color),
+			...multLabels(shape, color)
 		)
 	}
 

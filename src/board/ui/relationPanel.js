@@ -7,6 +7,9 @@ import { RELATION_SHAPE, relationCheck, endpoints } from '../shapes/relationShap
 import { relationChoicesFor, changeRelation } from '../actions.js'
 import { ACCESS_TYPES, ACCESS_LABEL, INFLUENCE_STRENGTHS } from '../model/notation.js'
 import { RELATION_INFO, tooltip } from '../model/descriptions.js'
+import { isMultiplicity, MULT_HINT } from '../model/multiplicity.js'
+import { isJunction } from '../model/junction.js'
+import { isNote } from '../model/note.js'
 
 export const PANEL = {
 	// Under vinduets dra-område i tldraw Desktop (40 px), som ellers fanger klikkene.
@@ -49,6 +52,35 @@ function variantControls(editor, rel) {
 		return [button('d', 'Rettet', p.directed, () => set({ directed: !p.directed }), 'Rettet association (halv pilspiss)')]
 	}
 	return []
+}
+
+/** Felt for multiplicity i hver ende. Skjules for ender koblet til en junction, og mot notater. */
+function multiplicityControls(editor, rel) {
+	const ends = endpoints(editor, rel)
+	if (!ends) return []
+	const types = [ends.source.props.elementType, ends.target.props.elementType]
+	if (types.some(isNote)) return []
+	const field = (prop, side, end) => {
+		const type = end.props.elementType
+		if (isJunction(type)) return null
+		const value = rel.props[prop] ?? ''
+		const ok = isMultiplicity(value)
+		return h('input', {
+			key: rel.id + prop + end.id,
+			defaultValue: value,
+			placeholder: side,
+			title: `Multiplicity i ${side}enden: ${MULT_HINT}`,
+			onChange: (e) => editor.updateShape({ id: rel.id, type: RELATION_SHAPE, props: { [prop]: e.currentTarget.value.trim() } }),
+			onKeyDown: (e) => {
+				e.stopPropagation()
+				if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+			},
+			style: { width: 44, fontSize: 11, padding: '2px 4px', border: `1px solid ${ok ? '#aaa' : '#d40000'}`, borderRadius: 4, textAlign: 'center' },
+		})
+	}
+	const fields = [field('sourceMult', 'kilde', ends.source), field('targetMult', 'mål', ends.target)].filter(Boolean)
+	if (!fields.length) return []
+	return [h('span', { key: 'msep', style: { ...LABEL, marginLeft: 6 }, title: MULT_HINT }, 'Multiplicity:'), ...fields]
 }
 
 const ROUTES = [
@@ -118,6 +150,7 @@ export function RelationPanel() {
 			h('span', { style: { color }, title: check.reason }, label),
 			check.reason && h('span', { style: { color, fontSize: 11 } }, check.reason),
 			...variantControls(editor, rel),
+			...multiplicityControls(editor, rel),
 			...routeControls(editor, rel)
 		),
 		...typeControls(editor, rel)

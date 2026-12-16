@@ -13,6 +13,9 @@ const SCHEMA = 'http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xs
 // Egenskaper som bevarer v4-type og lag når 3.1-typen alene ikke gjør det.
 export const PROP_TYPE = 'ArchiMate 4 type'
 export const PROP_LAYER = 'ArchiMate 4 layer'
+// Exchange 3.1 har ikke multiplicity: lagres som egenskaper på relasjonen.
+export const PROP_SOURCE_MULT = 'ArchiMate 4 source multiplicity'
+export const PROP_TARGET_MULT = 'ArchiMate 4 target multiplicity'
 const MARGIN = 20
 
 /** Gyldig xs:ID (NCName): bokstaver, tall, _ - og . og ikke tall eller - først. */
@@ -49,7 +52,7 @@ function collectModel(idx, report) {
 		if (p.relType === 'Access') extra.accessType = ACCESS_EXPORT[p.accessType] ?? 'Write'
 		if (p.relType === 'Influence' && p.strength) extra.modifier = p.strength
 		if (p.relType === 'Association' && p.directed) extra.isDirected = 'true'
-		relationships.set(id, { id, xsiType: p.relType, source: elementId(source), target: elementId(target), extra, name: p.name || r.meta?.name || undefined, doc: r.meta?.documentation, props: r.meta?.properties ?? [] })
+		relationships.set(id, { id, xsiType: p.relType, source: elementId(source), target: elementId(target), extra, name: p.name || r.meta?.name || undefined, doc: r.meta?.documentation, props: [...(r.meta?.properties ?? []), ...(p.sourceMult ? [{ name: PROP_SOURCE_MULT, value: p.sourceMult }] : []), ...(p.targetMult ? [{ name: PROP_TARGET_MULT, value: p.targetMult }] : [])] })
 	}
 	for (const child of idx.elements) {
 		const parent = idx.shapes.get(child.parentId)

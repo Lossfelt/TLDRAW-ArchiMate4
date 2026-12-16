@@ -11,7 +11,7 @@ import { RELATION_TOOL } from '../tools/relationTool.js'
 import { addElement } from '../actions.js'
 import { relTypeAtom, messageAtom, say } from '../state.js'
 
-export const LIB_VERSION = '0.17.2'
+export const LIB_VERSION = '0.18.0'
 
 const PANEL = {
 	position: 'absolute', top: 56, left: 8, width: 210, maxHeight: 'calc(100% - 140px)', overflowY: 'auto', overflowX: 'hidden',

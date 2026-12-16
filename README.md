@@ -4,7 +4,7 @@ ArchiMate 4-diagrammer i [tldraw Desktop](https://tldraw.dev): riktige elementer
 
 Prosjektet er et alternativ og et supplement til [draw.io-forken](https://github.com/Lossfelt/drawio-desktop) og skillsene `archimate4-semantics` og `archimate4-drawio-styles`.
 
-Status: v0.17.2, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
+Status: v0.18.0, i daglig bruk. Plan og kjente svakheter står i [TODO.md](TODO.md).
 
 ## Kom i gang
 
@@ -54,7 +54,7 @@ npm run import-exchange -- modell.xml [--name navn] [--dir mappe] [--dry-run]   
 ### For agenter
 
 Hvert lerret med biblioteket har `globalThis.ArchiMate4`, som `/exec`-snippets mot tldraw-serveren kan kalle:
-- bygge: `add`, `relate`, `nest`, `unnest`, `retype`
+- bygge: `add`, `relate`, `update`, `nest`, `unnest`, `retype`
 - spørre: `types`, `choices`, `nestChoices`, `elements`, `relations`, `find`, `lint`
 - ruting: `autoRoute`, `routePage`
 
@@ -76,6 +76,7 @@ Grensesnittet bruker samme validering som paletten, og ved feil kaster det en me
 - **Panelet for en markert relasjon:** Her kan du bytte type, snu retningen, velge variant (access, influence-styrke, rettet association) og velge mellom ortogonal og rett linje.
 - **Ruting:** Relasjoner rutes ortogonalt rundt elementene, fordeles langs sidene og hopper over hverandre der de krysser.
 - **Segmenter:** En markert relasjon får håndtak midt på hvert segment. Dra for å flytte segmentet, og «Auto-rute» tilbakestiller.
+- **Multiplicity:** Markér en relasjon og fyll inn feltene for kilde og mål i panelet, for eksempel `1`, `0..1` eller `1..*`. Verdien vises ved enden av linjen. Lint sier fra om ugyldig format, og om multiplicity på en ende som er koblet til en junction. Exchange lagrer den som egenskaper på relasjonen.
 - **Navn på relasjoner:** Navnet står midt på det lengste segmentet. Markér relasjonen og dra i teksten for å flytte den. Teksten følger linjen når den rutes på nytt, og «↺» flytter den tilbake.
 
 **Rutingpanelet** nede til venstre (hold pekeren over «Ruting: …»)
@@ -127,6 +128,7 @@ meta:  { archimateType: 'Process', elementId: 'id-…', layer: 'application',
 
 // relasjon (archimate-relation). Endene er bindinger av typen archimate-rel med terminal start/end
 props: { relType: 'Serving', name: '', route: 'orthogonal' | 'straight', points, waypoints, nameOffset,
+         sourceMult: '', targetMult: '',                       // multiplicity: '1', '0..1', '1..*', '*'
          accessType: 'write' | 'read' | 'readwrite' | 'access',   // Access
          strength: '' | '++' | '+' | '0' | '-' | '--',          // Influence
          directed: false }                                       // Association

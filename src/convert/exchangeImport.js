@@ -4,7 +4,7 @@
 // editor.createPage/createShapes/createBindings; manglende props fylles med standardverdier.
 import { parseXml, kids, kid, attr } from './xml.js'
 import { importType, ACCESS_IMPORT } from './exchangeTypes.js'
-import { PROP_TYPE, PROP_LAYER } from './exchangeExport.js'
+import { PROP_TYPE, PROP_LAYER, PROP_SOURCE_MULT, PROP_TARGET_MULT } from './exchangeExport.js'
 import { REL_LETTER, checkRelation } from '../board/model/validate.js'
 import { nestingChoices } from '../board/model/nesting.js'
 import { isJunction } from '../board/model/junction.js'
@@ -60,7 +60,7 @@ function readRelationships(model, defs, elements, report) {
 			id, relType, source, target, strength,
 			accessType: ACCESS_IMPORT[attr(n, 'accessType') ?? 'Access'] ?? 'access',
 			directed: attr(n, 'isDirected') === 'true',
-			name: text(n, 'name'), doc: text(n, 'documentation'), props: readProperties(n, defs),
+			name: text(n, 'name'), doc: text(n, 'documentation'), ...multiplicities(readProperties(n, defs)),
 		})
 		const s = elements.get(source).type
 		const t = elements.get(target).type
@@ -156,7 +156,7 @@ function readView(view, ctx) {
 		const id = `shape:${attr(c, 'identifier')}`
 		shapes.push({
 			id, type: 'archimate-relation', parentId: pageId, x: 0, y: 0,
-			props: { relType: rel.relType, accessType: rel.accessType, strength: rel.strength, directed: rel.directed, name: rel.name ?? '' },
+			props: { relType: rel.relType, accessType: rel.accessType, strength: rel.strength, directed: rel.directed, name: rel.name ?? '', sourceMult: rel.sourceMult, targetMult: rel.targetMult },
 			meta: compact({ relType: rel.relType, relationshipId: rel.id, documentation: rel.doc, properties: rel.props }),
 		})
 		for (const [terminal, end] of [['start', s], ['end', t]]) {
@@ -171,6 +171,15 @@ function readView(view, ctx) {
  * @param xml innholdet i en Exchange Format-fil
  * @returns {{name, pages: [{page, shapes, bindings}], report: [{severity, message}], counts}}
  */
+/** Multiplicity fra egenskapene (se exchangeExport.js), som fjernes fra listen. */
+function multiplicities(props) {
+	const get = (name) => props.find((p) => p.name === name)?.value ?? ''
+	return {
+		sourceMult: get(PROP_SOURCE_MULT), targetMult: get(PROP_TARGET_MULT),
+		props: props.filter((p) => p.name !== PROP_SOURCE_MULT && p.name !== PROP_TARGET_MULT),
+	}
+}
+
 export function fromExchange(xml) {
 	const model = parseXml(xml)
 	if (model.name !== 'model') throw new Error(`Forventet <model>, fant <${model.name}>`)

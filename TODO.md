@@ -46,6 +46,7 @@ Fase 0, 1 og 4 er ferdige. Fase 2 er i praksis ferdig, og to punkter i fase 3 gj
 - [x] Rutingpanel med automatisk ruting av og på, og ruting av siden på nytt som kan angres. Under dragning rutes bare elementets relasjoner (v0.11.0)
 - [x] Flytter begge endene like langt, følger hele relasjonen med (v0.11.0)
 - [x] Navn på relasjoner (v0.13.0), som kan dras til en annen plass (v0.14.0)
+- [x] Multiplicity på relasjonsendene, i panel, API, lint og Exchange (v0.18.0)
 - [x] Tooltips med beskrivelse for elementer, junctions og relasjoner (v0.6.2)
 - [x] Fanen på Grouping vokser med navnet (v0.14.1), og navn på containere flyter nedover. Shift+Enter gir linjeskift (v0.16.3)
 - [x] Valg av lag for Common-elementer i panelet (v0.16.0)

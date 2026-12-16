@@ -106,7 +106,12 @@ export function changeRelation(editor, rel, relType, reverse = false) {
 	editor.markHistoryStoppingPoint('archimate-change-relation')
 	editor.run(() => {
 		const props = { relType }
-		if (reverse) props.waypoints = [...rel.props.waypoints].reverse()
+		if (reverse) {
+			props.waypoints = [...rel.props.waypoints].reverse()
+			// Multiplicity hører til elementet i enden, så den følger med når relasjonen snus.
+			props.sourceMult = rel.props.targetMult ?? ''
+			props.targetMult = rel.props.sourceMult ?? ''
+		}
 		editor.updateShape({ id: rel.id, type: RELATION_SHAPE, props, meta: { ...rel.meta, relType } })
 		if (reverse) {
 			editor.updateBindings([

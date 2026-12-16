@@ -5,6 +5,7 @@ import { checkRelation, REL_LETTER } from './validate.js'
 import { typeDef } from './elements.js'
 import { isJunction, junctionStatus } from './junction.js'
 import { NOTE_RELATION } from './note.js'
+import { isMultiplicity, MULT_HINT } from './multiplicity.js'
 import { nestingStatus } from './nesting.js'
 import { ELEMENT, RELATION, BINDING, indexRecords, pageOf } from './records.js'
 
@@ -50,8 +51,20 @@ export function lintRecords(table, records) {
 	lintBindings(shapes, bindings, add)
 	lintJunctions(elements, graph.rels, add)
 	lintDuplicates(linked, add)
+	lintMultiplicity(linked, add)
 	lintConnections(connections, ends, add)
 	return out
+}
+
+/** Multiplicity skal ha gyldig format og står ikke på en ende som er koblet til en junction. */
+function lintMultiplicity(linked, add) {
+	for (const { r, source, target } of linked) {
+		for (const [value, end, side] of [[r.props.sourceMult, source, 'kilde'], [r.props.targetMult, target, 'mål']]) {
+			if (!value) continue
+			if (!isMultiplicity(value)) add('error', 'invalid-multiplicity', r, `${r.props.relType}: multiplicity «${value}» i ${side}enden er ugyldig. Bruk ${MULT_HINT}`)
+			else if (isJunction(end.props.elementType)) add('warning', 'multiplicity-on-junction', r, `${r.props.relType}: multiplicity i ${side}enden gjelder ikke når enden er koblet til en junction`)
+		}
+	}
 }
 
 /** Relasjoner til notater (model/note.js) skal være Association. Notatene selv sjekkes ikke. */

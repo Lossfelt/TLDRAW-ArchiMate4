@@ -6,6 +6,8 @@ import { RELATION_SHAPE, REL_BINDING } from './shapes/relationShape.js'
 import { ELEMENT_TYPES, LAYERS, defaultLayer, typeDef } from './model/elements.js'
 import { RELATION_TYPES, ACCESS_TYPES, INFLUENCE_STRENGTHS } from './model/notation.js'
 import { fitAroundChildren } from './model/nesting.js'
+import { isMultiplicity, MULT_HINT } from './model/multiplicity.js'
+import { isJunction } from './model/junction.js'
 import { lintRecords } from './model/lint.js'
 import TABLE from './model/relationships.js'
 import { LIB_VERSION } from './ui/palette.js'
@@ -23,6 +25,32 @@ export function createAgentApi(editor, routing = null) {
 		if (s?.type !== kind) fail(`${id} er ikke ${kind === ELEMENT_SHAPE ? 'et element' : 'en relasjon'} på dette lerretet`)
 		return s
 	}
+	/** Valgfrie egenskaper på en relasjon, validert. Brukes av relate og update. */
+	const relationProps = (rel, source, target, { accessType, strength, directed, route, name, sourceMultiplicity, targetMultiplicity }) => {
+		if (accessType && !ACCESS_TYPES.includes(accessType)) fail(`ukjent accessType ${accessType}. Gyldige: ${ACCESS_TYPES.join(', ')}`)
+		if (strength !== undefined && !INFLUENCE_STRENGTHS.includes(strength)) fail(`ukjent strength ${strength}. Gyldige: ${INFLUENCE_STRENGTHS.map((s) => `'${s}'`).join(', ')}`)
+		if (route && route !== 'orthogonal' && route !== 'straight') fail(`ukjent route ${route}. Gyldige: orthogonal, straight`)
+		const mult = (value, end, side) => {
+			if (value === undefined) return undefined
+			const s = String(value ?? '').trim()
+			if (!isMultiplicity(s)) fail(`ugyldig ${side}Multiplicity «${s}». Bruk ${MULT_HINT}`)
+			if (s && isJunction(end.props.elementType)) fail(`${side}Multiplicity gjelder ikke enden som er koblet til en junction`)
+			return s
+		}
+		const sourceMult = mult(sourceMultiplicity, source, 'source')
+		const targetMult = mult(targetMultiplicity, target, 'target')
+		return {
+			...(accessType && { accessType }), ...(strength !== undefined && { strength }), ...(directed !== undefined && { directed: Boolean(directed) }),
+			...(route && { route, waypoints: [] }), ...(name !== undefined && { name: String(name ?? '') }),
+			...(sourceMult !== undefined && { sourceMult }), ...(targetMult !== undefined && { targetMult }),
+		}
+	}
+	const relationEnds = (rel) => {
+		const b = editor.getBindingsFromShape(rel, REL_BINDING)
+		const end = (t) => editor.getShape(b.find((x) => x.props.terminal === t)?.toId)
+		return { source: end('start'), target: end('end') }
+	}
+
 	const describe = (s) => ({ id: s.id, type: s.props.elementType, layer: s.props.layer, name: s.props.name, parentId: s.parentId })
 
 	/** Gir forelderen plass til barna (samme luft som ved resize i UI). */
@@ -98,18 +126,30 @@ export function createAgentApi(editor, routing = null) {
 
 		/**
 		 * Lager en relasjon hvis den er gyldig. Varianter: accessType (Access), strength
-		 * (Influence), directed (Association), route: 'orthogonal' | 'straight'. name: tekst på linjen. Returnerer id.
+		 * (Influence), directed (Association), route: 'orthogonal' | 'straight'. name: tekst på linjen.
+		 * sourceMultiplicity / targetMultiplicity: '1', '0..1', '1..*', '*' osv. Returnerer id.
 		 */
-		relate(sourceId, targetId, relType, { accessType, strength, directed, route, name } = {}) {
+		relate(sourceId, targetId, relType, options = {}) {
 			const source = shape(sourceId)
 			const target = shape(targetId)
 			const ok = relationChoicesFor(editor, source, target).map((c) => c.relType)
 			if (!ok.includes(relType)) fail(`${source.props.elementType} ${relType} ${target.props.elementType} er ikke gyldig. Gyldige: ${ok.join(', ') || 'ingen'}`)
-			if (accessType && !ACCESS_TYPES.includes(accessType)) fail(`ukjent accessType ${accessType}. Gyldige: ${ACCESS_TYPES.join(', ')}`)
+			const props = relationProps(null, source, target, options)
 			const id = createRelation(editor, source, target, relType)
-			const props = { ...(accessType && { accessType }), ...(strength !== undefined && { strength }), ...(directed !== undefined && { directed }), ...(route && { route }), ...(name && { name: String(name) }) }
 			if (Object.keys(props).length) editor.updateShape({ id, type: RELATION_SHAPE, props })
 			return id
+		},
+
+		/**
+		 * Endrer egenskaper på en relasjon som finnes: samme valg som relate (name, accessType,
+		 * strength, directed, route, sourceMultiplicity, targetMultiplicity). '' fjerner multiplicity.
+		 */
+		update(relationId, options = {}) {
+			const rel = shape(relationId, RELATION_SHAPE)
+			const { source, target } = relationEnds(rel)
+			if (!source || !target) fail(`${relationId} mangler kilde eller mål`)
+			const props = relationProps(rel, source, target, options)
+			if (Object.keys(props).length) editor.updateShape({ id: rel.id, type: RELATION_SHAPE, props })
 		},
 
 		/** Bytter type på en relasjon, og snur den hvis `reverse`. Kaster feil hvis det blir ugyldig. */
@@ -131,7 +171,7 @@ export function createAgentApi(editor, routing = null) {
 		/** Elementer på gjeldende side: [{id, type, layer, name, parentId}]. */
 		elements: () => editor.getCurrentPageShapes().filter((s) => s.type === ELEMENT_SHAPE).map(describe),
 
-		/** Relasjoner på gjeldende side: [{id, relType, name, sourceId, targetId}]. */
+		/** Relasjoner på gjeldende side: [{id, relType, name, sourceId, targetId, sourceMultiplicity, targetMultiplicity}]. */
 		relations: () =>
 			editor
 				.getCurrentPageShapes()
@@ -139,7 +179,10 @@ export function createAgentApi(editor, routing = null) {
 				.map((r) => {
 					const b = editor.getBindingsFromShape(r, REL_BINDING)
 					const end = (t) => b.find((x) => x.props.terminal === t)?.toId ?? null
-					return { id: r.id, relType: r.props.relType, name: r.props.name, sourceId: end('start'), targetId: end('end') }
+					return {
+						id: r.id, relType: r.props.relType, name: r.props.name, sourceId: end('start'), targetId: end('end'),
+						sourceMultiplicity: r.props.sourceMult ?? '', targetMultiplicity: r.props.targetMult ?? '',
+					}
 				}),
 
 		/** Første element med dette navnet på gjeldende side (mellomrom normalisert), eller null. */
